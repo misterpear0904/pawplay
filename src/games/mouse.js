@@ -261,27 +261,45 @@ export function createMouseGame() {
 
   function handleHitCheck(x, y, px, py, state) {
     let hit = false;
+    const hitScale = state.hitScale || 1.4;
     for (const m of mice) {
       if (m.state === 'caught') continue;
-      const hitRadius = m.radius * 1.7;
-      const d = state.distToSegment(m.x, m.y, px, py, x, y);
+      const hitRadius = m.radius * 1.85 * hitScale;
+      let d = state.distToSegment(m.x, m.y, px, py, x, y);
+      // Also allow catching the wiggly tail!
+      for (let t = 0; t < m.tail.length; t += 2) {
+        d = Math.min(d, state.distToSegment(m.tail[t].x, m.tail[t].y, px, py, x, y));
+      }
       if (d <= hitRadius) {
         transitionState(m, 'caught', state);
         state.registerCatch(m.x, m.y, m.bodyColor, '#2EB8FF');
         state.audio.playSqueak(false);
         hit = true;
-      } else if (d <= hitRadius * 2.5 && m.fleeCooldown <= 0) {
+      } else if (d <= hitRadius * 2.4 && m.fleeCooldown <= 0) {
         // Near-miss startled dart away!
-        m.fleeCooldown = 0.8;
+        m.fleeCooldown = 0.55;
         m.targetAngle = Math.atan2(m.y - y, m.x - x) + rand(-0.45, 0.45);
         m.angle = m.targetAngle;
         m.state = 'dart';
-        m.speed = 380;
-        m.timer = 0.55;
-        state.audio.playRustle(true);
+        m.speed = 390;
+        m.timer = 0.58;
+        state.audio.playRustle(false);
       }
     }
     return hit;
+  }
+
+  function onMissTap(x, y, state) {
+    // Even if a paw taps far away, the mouse perks up and darts playfully past!
+    for (const m of mice) {
+      if (m.state === 'caught') continue;
+      m.targetAngle = Math.atan2(y - m.y, x - m.x) + rand(-0.65, 0.65);
+      m.state = 'dart';
+      m.speed = 320;
+      m.timer = 0.65;
+    }
+    state.audio.playRustle(false);
+    return true;
   }
 
   function draw(ctx, w, h, state) {
@@ -423,10 +441,11 @@ export function createMouseGame() {
     update,
     draw,
     onPointerDown(x, y, state) {
-      handleHitCheck(x, y, x, y, state);
+      return handleHitCheck(x, y, x, y, state);
     },
     onPointerMove(x, y, px, py, state) {
-      handleHitCheck(x, y, px, py, state);
+      return handleHitCheck(x, y, px, py, state);
     },
+    onMissTap,
   };
 }

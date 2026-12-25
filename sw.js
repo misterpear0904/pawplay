@@ -1,4 +1,4 @@
-const CACHE_NAME = 'pawplay-v2';
+const CACHE_NAME = 'pawplay-v3';
 
 const PRECACHE_URLS = [
   './',
@@ -15,6 +15,10 @@ const PRECACHE_URLS = [
   './src/audio.js',
   './src/engine.js',
   './src/ui.js',
+  './src/games/worms.js',
+  './src/games/rug.js',
+  './src/games/spider.js',
+  './src/games/bubbles.js',
   './src/games/mouse.js',
   './src/games/koi.js',
   './src/games/laser.js',

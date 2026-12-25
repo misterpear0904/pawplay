@@ -136,24 +136,41 @@ export function createBugsGame() {
 
   function handleHit(x, y, px, py, state) {
     let anyHit = false;
+    const hitScale = state.hitScale || 1.4;
     for (const b of bugs) {
       if (b.respawnTimer > 0) continue;
       const d = state.distToSegment(b.x, b.y, px, py, x, y);
-      if (d <= 44 * b.scale) {
-        b.respawnTimer = 0.85;
+      if (d <= 52 * b.scale * hitScale) {
+        b.respawnTimer = 0.75;
         state.registerCatch(b.x, b.y, b.color, b.headColor);
         state.audio.playChirp(false);
         anyHit = true;
-      } else if (d <= 115) {
+      } else if (d <= 155 * hitScale) {
         // Scatter away from paw!
         b.state = 'run';
         b.targetAngle = Math.atan2(b.y - y, b.x - x) + rand(-0.4, 0.4);
         b.angle = b.targetAngle;
-        b.speed = 380;
+        b.speed = 390;
         b.timer = 0.55;
       }
     }
     return anyHit;
+  }
+
+  function onMissTap(x, y, state) {
+    // Rustle leaves and wake up any paused beetles!
+    for (const lf of leaves) {
+      lf.wiggle = 0.9;
+    }
+    for (const b of bugs) {
+      if (b.respawnTimer > 0) continue;
+      b.state = 'run';
+      b.targetAngle = Math.atan2(y - b.y, x - b.x) + rand(-0.9, 0.9);
+      b.speed = 310;
+      b.timer = 0.55;
+    }
+    state.audio.playRustle(false);
+    return true;
   }
 
   function draw(ctx, w, h, state) {
@@ -253,10 +270,11 @@ export function createBugsGame() {
     update,
     draw,
     onPointerDown(x, y, state) {
-      handleHit(x, y, x, y, state);
+      return handleHit(x, y, x, y, state);
     },
     onPointerMove(x, y, px, py, state) {
-      handleHit(x, y, px, py, state);
+      return handleHit(x, y, px, py, state);
     },
+    onMissTap,
   };
 }

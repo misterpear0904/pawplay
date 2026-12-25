@@ -142,19 +142,34 @@ export function createButterflyGame() {
   }
 
   function handleHit(x, y, px, py, state) {
+    let caught = false;
+    const hitScale = state.hitScale || 1.4;
     for (const b of butterflies) {
       if (b.respawnTimer > 0) continue;
       const d = state.distToSegment(b.x, b.y, px, py, x, y);
-      if (d <= 50 * b.scale) {
-        b.respawnTimer = 0.78;
+      if (d <= 56 * b.scale * hitScale) {
+        b.respawnTimer = 0.7;
         state.registerCatch(b.x, b.y, b.primary, b.secondary);
         state.audio.playChirp(false);
-      } else if (d <= 125 && b.state !== 'flutterAway') {
+        caught = true;
+      } else if (d <= 155 * hitScale && b.state !== 'flutterAway') {
         b.state = 'flutterAway';
         b.targetAngle = Math.atan2(b.y - y, b.x - x);
         b.timer = 0.85;
       }
     }
+    return caught;
+  }
+
+  function onMissTap(x, y) {
+    // Gently flutter the nearest butterfly down toward the nose/paw tap!
+    for (const b of butterflies) {
+      if (b.respawnTimer > 0) continue;
+      b.state = 'glide';
+      b.targetAngle = Math.atan2(y - b.y, x - b.x) + rand(-0.4, 0.4);
+      b.timer = 1.6;
+    }
+    return false;
   }
 
   function draw(ctx, w, h) {
@@ -247,10 +262,11 @@ export function createButterflyGame() {
     update,
     draw,
     onPointerDown(x, y, state) {
-      handleHit(x, y, x, y, state);
+      return handleHit(x, y, x, y, state);
     },
     onPointerMove(x, y, px, py, state) {
-      handleHit(x, y, px, py, state);
+      return handleHit(x, y, px, py, state);
     },
+    onMissTap,
   };
 }

@@ -60,9 +60,9 @@
       <!-- Hero -->
       <section class="hero">
         <div class="hero-copy">
-          <h1>Seven science-backed games built for cat eyes, ears, and paws.</h1>
+          <h1>Eleven science-backed games built for cat eyes, ears, and paws.</h1>
           <p class="hero-lead">
-            Tuned to feline blue-yellow vision, stalk-freeze-dart prey movement, and high-frequency sound cues—with auto-shuffle, two-cat multi-touch, and a calm wind-down so every hunt feels rewarding.
+            Tuned to feline blue-yellow vision, wiggly prey physics, and high-frequency sound cues—with forgiving nose &amp; paw tap reactions, auto-shuffle, two-cat multi-touch, and continuous or timed play.
           </p>
           <div class="hero-cta-row">
             <button type="button" id="btn-start-shuffle" class="btn btn-primary btn-lg">
@@ -71,7 +71,7 @@
               </svg>
               <span>Start Shuffle Play</span>
             </button>
-            <span class="hero-hint" id="hero-pool-summary">7 games in shuffle · 2 Cats · 2m rotate</span>
+            <span class="hero-hint" id="hero-pool-summary">11 games in shuffle · 2 Cats · 2m rotate · 10m + cooldown</span>
           </div>
         </div>
 
@@ -101,7 +101,8 @@
             <p class="section-sub">Toggle which games join your shuffle pool, or tap Play Now to jump straight in.</p>
           </div>
           <div class="preset-group" role="group" aria-label="Shuffle pool presets">
-            <button type="button" class="chip" data-preset="all" id="preset-all">All 7 Games</button>
+            <button type="button" class="chip" data-preset="all" id="preset-all">All 11 Games</button>
+            <button type="button" class="chip" data-preset="worms" id="preset-worms">Worms &amp; Wrigglers</button>
             <button type="button" class="chip" data-preset="active" id="preset-active">Active Hunt</button>
             <button type="button" class="chip" data-preset="calm" id="preset-calm">Calm Sensory</button>
           </div>
@@ -135,6 +136,7 @@
             <p class="control-help">Smoothly fades to another game in your pool to prevent boredom.</p>
             <div class="segmented" data-setting="shuffleMinutes">
               <button type="button" class="seg-btn" data-value="0" id="ctrl-shuffle-0">Off</button>
+              <button type="button" class="seg-btn" data-value="0.5" id="ctrl-shuffle-30s">30s</button>
               <button type="button" class="seg-btn" data-value="1" id="ctrl-shuffle-1">1m</button>
               <button type="button" class="seg-btn" data-value="2" id="ctrl-shuffle-2">2m</button>
               <button type="button" class="seg-btn" data-value="3" id="ctrl-shuffle-3">3m</button>
@@ -149,6 +151,15 @@
               <button type="button" class="seg-btn" data-value="chill" id="ctrl-speed-chill">Chill</button>
               <button type="button" class="seg-btn" data-value="natural" id="ctrl-speed-natural">Natural</button>
               <button type="button" class="seg-btn" data-value="zoomies" id="ctrl-speed-zoomies">Zoomies</button>
+            </div>
+          </div>
+
+          <div class="control-card">
+            <span class="control-label">Touch sensitivity</span>
+            <p class="control-help">Ultra-Forgiving expands catch zones for light nose boops and triggers prey reactions even when paws miss.</p>
+            <div class="segmented" data-setting="sensitivity">
+              <button type="button" class="seg-btn" data-value="forgiving" id="ctrl-sens-forgiving">Ultra-Forgiving</button>
+              <button type="button" class="seg-btn" data-value="standard" id="ctrl-sens-standard">Standard</button>
             </div>
           </div>
 
@@ -338,6 +349,7 @@
           <h3>Best setup on Android tablets &amp; phones (Chrome)</h3>
           <ol class="guide-steps">
             <li><strong>Install as a fullscreen app:</strong> Tap <em>Install App</em> at the top (or Chrome menu ⋮ → <em>Add to Home screen</em>) so PawPlay launches with no browser bar.</li>
+            <li><strong>Boost Android touch sensitivity (for light nose &amp; paw taps):</strong> Open Android <em>Settings → Display → Touch sensitivity</em> (or <em>Screen protector mode</em>) and toggle it on—this helps capacitive glass detect light cat noses and soft paw pads.</li>
             <li><strong>Turn on App Pinning (prevents paw exits):</strong> Open Android <em>Settings → Security &amp; privacy → More security → App pinning</em> and toggle it on. Open PawPlay, view Recents, tap PawPlay’s icon, and choose <em>Pin</em>. (Unpin by holding Back + Recents.)</li>
             <li><strong>Protect your screen &amp; set brightness:</strong> Use a tempered glass screen protector, dim harsh ceiling reflections, and place the tablet flat on a non-slip mat or rug. Keep sessions to 5–10 minutes followed by a real treat or toy.</li>
           </ol>

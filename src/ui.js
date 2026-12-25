@@ -1,7 +1,7 @@
 /**
  * PawPlay — Human UI rendering helpers for game deck, stats, controls, and drawer.
  */
-import { GAMES, GAME_MAP } from './config.js';
+import { GAMES, GAME_MAP, WORM_FAVORITE_IDS } from './config.js';
 
 export function formatSeconds(sec) {
   const s = Math.max(0, Math.ceil(sec));
@@ -88,7 +88,7 @@ export function renderStats(stats) {
 export function syncControlsUI(settings) {
   const activeCount = settings.enabledGames.length;
   const shuffleText = settings.shuffleMinutes > 0 && activeCount >= 2
-    ? `${settings.shuffleMinutes}m rotate`
+    ? (settings.shuffleMinutes < 1 ? `${Math.round(settings.shuffleMinutes * 60)}s rotate` : `${settings.shuffleMinutes}m rotate`)
     : 'No rotate';
   const sessionSummary = settings.sessionMode === 'continuous'
     ? 'Continuous'
@@ -138,6 +138,7 @@ export function syncControlsUI(settings) {
   document.querySelectorAll('.chip[data-preset]').forEach((chip) => {
     const p = chip.dataset.preset;
     const on = (p === 'all' && setMatches(allIds)) ||
+      (p === 'worms' && setMatches(WORM_FAVORITE_IDS)) ||
       (p === 'active' && setMatches(activeIds)) ||
       (p === 'calm' && setMatches(calmIds));
     chip.classList.toggle('is-active', on);

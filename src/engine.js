@@ -1,7 +1,12 @@
 /**
- * PawPlay — Core Canvas Engine, Multi-Touch Input, Shuffle Scheduler & Wind-Down Timer.
+ * PawPlay — Core Canvas Engine, Ultra-Sensitive Multi-Touch Input,
+ * Miss-to-Engage Feedback, Shuffle Scheduler & Session Cooldown Timer.
  */
 import { SPEED_MULTIPLIERS, GAME_MAP } from './config.js';
+import { createWormsGame } from './games/worms.js';
+import { createRugGame } from './games/rug.js';
+import { createSpiderGame } from './games/spider.js';
+import { createBubblesGame } from './games/bubbles.js';
 import { createMouseGame } from './games/mouse.js';
 import { createKoiGame } from './games/koi.js';
 import { createLaserGame } from './games/laser.js';
@@ -20,6 +25,10 @@ function distToSegment(px, py, x1, y1, x2, y2) {
 
 function createGameRegistry() {
   return {
+    worms: createWormsGame(),
+    rug: createRugGame(),
+    spider: createSpiderGame(),
+    bubbles: createBubblesGame(),
     mouse: createMouseGame(),
     koi: createKoiGame(),
     laser: createLaserGame(),
@@ -39,7 +48,7 @@ export class GameEngine {
     this.callbacks = callbacks || {};
 
     this.games = createGameRegistry();
-    this.currentGameId = settings.enabledGames[0] || 'mouse';
+    this.currentGameId = settings.enabledGames[0] || 'worms';
     this.currentGame = this.games[this.currentGameId];
 
     this.running = false;
@@ -64,10 +73,12 @@ export class GameEngine {
     this.sessionCatches = 0;
     this.lastInteractionAt = 0;
     this.lastIdleChirpAt = 0;
+    this.lastMissSwipeAt = 0;
 
     this._onPointerDown = this._onPointerDown.bind(this);
     this._onPointerMove = this._onPointerMove.bind(this);
     this._onPointerUp = this._onPointerUp.bind(this);
+    this._onTouchPrevent = this._onTouchPrevent.bind(this);
     this._onResize = this._onResize.bind(this);
     this._tick = this._tick.bind(this);
 
@@ -75,6 +86,7 @@ export class GameEngine {
       time: 0,
       players: settings.players,
       speedFactor: 1,
+      hitScale: settings.sensitivity === 'standard' ? 1.0 : 1.55,
       idleBoost: 0,
       audio: this.audio,
       distToSegment,
@@ -87,6 +99,10 @@ export class GameEngine {
     this.canvas.addEventListener('pointermove', this._onPointerMove, { passive: false });
     this.canvas.addEventListener('pointerup', this._onPointerUp);
     this.canvas.addEventListener('pointercancel', this._onPointerUp);
+    // Prevent Android Chrome gesture/scroll/zoom swallowing light nose or multi-paw touches
+    this.canvas.addEventListener('touchstart', this._onTouchPrevent, { passive: false });
+    this.canvas.addEventListener('touchmove', this._onTouchPrevent, { passive: false });
+    this.canvas.addEventListener('contextmenu', this._onTouchPrevent);
     window.addEventListener('resize', this._onResize);
     this._onResize();
   }
@@ -97,7 +113,14 @@ export class GameEngine {
     this.canvas.removeEventListener('pointermove', this._onPointerMove);
     this.canvas.removeEventListener('pointerup', this._onPointerUp);
     this.canvas.removeEventListener('pointercancel', this._onPointerUp);
+    this.canvas.removeEventListener('touchstart', this._onTouchPrevent);
+    this.canvas.removeEventListener('touchmove', this._onTouchPrevent);
+    this.canvas.removeEventListener('contextmenu', this._onTouchPrevent);
     window.removeEventListener('resize', this._onResize);
+  }
+
+  _onTouchPrevent(ev) {
+    if (ev.cancelable) ev.preventDefault();
   }
 
   _onResize() {
@@ -114,6 +137,7 @@ export class GameEngine {
   updateSettings(settings) {
     this.settings = settings;
     this.sharedState.players = settings.players;
+    this.sharedState.hitScale = settings.sensitivity === 'standard' ? 1.0 : 1.55;
     this.audio.setMode(settings.soundMode);
     this.audio.setVolume(settings.volume);
   }
@@ -172,7 +196,7 @@ export class GameEngine {
 
   _pickNextGame(allowCurrent = false) {
     const pool = this.settings.enabledGames.filter((id) => this.games[id]);
-    if (pool.length === 0) return 'mouse';
+    if (pool.length === 0) return 'worms';
     if (pool.length === 1) return pool[0];
     const choices = allowCurrent ? pool : pool.filter((id) => id !== this.currentGameId);
     const list = choices.length > 0 ? choices : pool;
@@ -220,6 +244,42 @@ export class GameEngine {
     };
   }
 
+  _triggerMissFeedback(x, y) {
+    // Bright cat-visible cyan/yellow ripple + micro-sparks so even a missed paw/nose tap feels alive!
+    this._addPawRipple(x, y, true);
+    for (let i = 0; i < 6; i += 1) {
+      const a = (Math.PI * 2 * i) / 6 + Math.random() * 0.4;
+      const spd = 55 + Math.random() * 80;
+      this.particles.push({
+        x,
+        y,
+        vx: Math.cos(a) * spd,
+        vy: Math.sin(a) * spd,
+        r: 3 + Math.random() * 3,
+        color: i % 2 === 0 ? '#5CE1FF' : '#FFE44D',
+        life: 0.36,
+        maxLife: 0.36,
+        shape: 'dot',
+      });
+    }
+
+    if (this.settings.haptics && typeof navigator.vibrate === 'function') {
+      try {
+        navigator.vibrate(8);
+      } catch {
+        // Ignore
+      }
+    }
+
+    let handledSound = false;
+    if (this.currentGame && typeof this.currentGame.onMissTap === 'function') {
+      handledSound = Boolean(this.currentGame.onMissTap(x, y, this.sharedState));
+    }
+    if (!handledSound) {
+      this.audio.playBoop();
+    }
+  }
+
   _onPointerDown(ev) {
     if (ev.cancelable) ev.preventDefault();
     this.audio.unlock();
@@ -227,22 +287,59 @@ export class GameEngine {
     const { x, y } = this._getCanvasCoords(ev);
     this.pointers.set(ev.pointerId, { x, y });
     this.lastInteractionAt = this.time;
-    this._addPawRipple(x, y);
+
+    const catchesBefore = this.sessionCatches;
+    let hit = false;
     if (this.currentGame) {
-      this.currentGame.onPointerDown(x, y, this.sharedState);
+      hit = Boolean(this.currentGame.onPointerDown(x, y, this.sharedState));
+    }
+    if (!hit && this.sessionCatches === catchesBefore) {
+      this._triggerMissFeedback(x, y);
+    } else {
+      this._addPawRipple(x, y, false);
     }
   }
 
   _onPointerMove(ev) {
     if (!this.running || this.paused) return;
-    const prev = this.pointers.get(ev.pointerId);
-    if (!prev) return;
+    let prev = this.pointers.get(ev.pointerId);
+    // Catch ultra-light grazing touches or paws sliding in from the tablet bezel!
+    if (!prev) {
+      if (ev.pointerType !== 'touch' && ev.buttons === 0) return;
+      if (ev.cancelable) ev.preventDefault();
+      this.audio.unlock();
+      const { x, y } = this._getCanvasCoords(ev);
+      this.pointers.set(ev.pointerId, { x, y });
+      this.lastInteractionAt = this.time;
+      const before = this.sessionCatches;
+      let hit = false;
+      if (this.currentGame) {
+        hit = Boolean(this.currentGame.onPointerDown(x, y, this.sharedState));
+      }
+      if (!hit && this.sessionCatches === before) {
+        this._triggerMissFeedback(x, y);
+      }
+      return;
+    }
+
     if (ev.cancelable) ev.preventDefault();
     const { x, y } = this._getCanvasCoords(ev);
     this.pointers.set(ev.pointerId, { x, y });
     this.lastInteractionAt = this.time;
+
+    const before = this.sessionCatches;
+    let hit = false;
     if (this.currentGame) {
-      this.currentGame.onPointerMove(x, y, prev.x, prev.y, this.sharedState);
+      hit = Boolean(this.currentGame.onPointerMove(x, y, prev.x, prev.y, this.sharedState));
+    }
+
+    // Leave gentle trailing sparkle ripples when paws swipe across the screen
+    if (!hit && this.sessionCatches === before && this.time - this.lastMissSwipeAt > 0.11) {
+      const moved = Math.hypot(x - prev.x, y - prev.y);
+      if (moved > 10) {
+        this.lastMissSwipeAt = this.time;
+        this._addPawRipple(x, y, true);
+      }
     }
   }
 
@@ -250,9 +347,17 @@ export class GameEngine {
     this.pointers.delete(ev.pointerId);
   }
 
-  _addPawRipple(x, y) {
-    this.pawRipples.push({ x, y, r: 10, maxR: 54, life: 0.42, maxLife: 0.42 });
-    if (this.pawRipples.length > 14) this.pawRipples.shift();
+  _addPawRipple(x, y, bright = false) {
+    this.pawRipples.push({
+      x,
+      y,
+      r: 10,
+      maxR: bright ? 68 : 54,
+      life: bright ? 0.48 : 0.4,
+      maxLife: bright ? 0.48 : 0.4,
+      color: bright ? '#5CE1FF' : '#FFFFFF',
+    });
+    if (this.pawRipples.length > 18) this.pawRipples.shift();
   }
 
   _registerCatch(x, y, colorA = '#FFE44D', colorB = '#5CE1FF') {
@@ -260,15 +365,15 @@ export class GameEngine {
     this.lastInteractionAt = this.time;
 
     // Celebratory star/spark burst + floating paw print ring
-    for (let i = 0; i < 14; i += 1) {
-      const a = (Math.PI * 2 * i) / 14 + (Math.random() - 0.5) * 0.3;
-      const spd = 90 + Math.random() * 190;
+    for (let i = 0; i < 16; i += 1) {
+      const a = (Math.PI * 2 * i) / 16 + (Math.random() - 0.5) * 0.3;
+      const spd = 95 + Math.random() * 210;
       this.particles.push({
         x,
         y,
         vx: Math.cos(a) * spd,
         vy: Math.sin(a) * spd,
-        r: 4 + Math.random() * 6,
+        r: 4.5 + Math.random() * 6,
         color: i % 3 === 0 ? '#FFFFFF' : i % 2 === 0 ? colorA : colorB,
         life: 0.55 + Math.random() * 0.25,
         maxLife: 0.8,
@@ -289,7 +394,7 @@ export class GameEngine {
 
     if (this.settings.haptics && typeof navigator.vibrate === 'function') {
       try {
-        navigator.vibrate([16, 20, 10]);
+        navigator.vibrate([18, 22, 12]);
       } catch {
         // Ignore unsupported haptics errors
       }
@@ -302,11 +407,11 @@ export class GameEngine {
 
   _drawParticles(ctx) {
     for (const rp of this.pawRipples) {
-      const alpha = (rp.life / rp.maxLife) * 0.38;
+      const alpha = (rp.life / rp.maxLife) * 0.55;
       ctx.save();
       ctx.globalAlpha = alpha;
-      ctx.strokeStyle = '#FFFFFF';
-      ctx.lineWidth = 2.5;
+      ctx.strokeStyle = rp.color || '#FFFFFF';
+      ctx.lineWidth = 2.8;
       ctx.beginPath();
       ctx.arc(rp.x, rp.y, rp.r, 0, Math.PI * 2);
       ctx.stroke();
@@ -376,10 +481,10 @@ export class GameEngine {
         }
       }
 
-      // Idle attention nudge after 15 seconds with no paw touches
+      // Faster idle attention nudge (8 seconds) to pull distracted cats back in
       const idleSec = this.time - this.lastInteractionAt;
-      const idleBoost = idleSec > 15 ? 1 : 0;
-      if (idleBoost > 0 && this.time - this.lastIdleChirpAt > 6.5) {
+      const idleBoost = idleSec > 8 ? 1 : 0;
+      if (idleBoost > 0 && this.time - this.lastIdleChirpAt > 5.0) {
         this.lastIdleChirpAt = this.time;
         this.audio.playChirp(true);
       }
@@ -428,7 +533,7 @@ export class GameEngine {
       for (let i = this.pawRipples.length - 1; i >= 0; i -= 1) {
         const rp = this.pawRipples[i];
         rp.life -= dt;
-        rp.r += dt * 115;
+        rp.r += dt * 130;
         if (rp.life <= 0) this.pawRipples.splice(i, 1);
       }
     }

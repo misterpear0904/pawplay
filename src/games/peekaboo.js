@@ -32,22 +32,25 @@ export function createPeekabooGame() {
     }
   }
 
-  function spawnCritter(state) {
+  function spawnCritter(state, preferredHole = null) {
     const free = holes.filter((h) => !h.occupied);
     if (free.length === 0) return;
-    const hole = free[Math.floor(Math.random() * free.length)];
+    const hole = preferredHole && !preferredHole.occupied
+      ? preferredHole
+      : free[Math.floor(Math.random() * free.length)];
     hole.occupied = true;
-    hole.wiggle = 0.8;
-    const types = ['mouse', 'tail', 'caterpillar'];
+    hole.wiggle = 0.9;
+    // Extra worms since cats love wriggling caterpillars!
+    const types = ['caterpillar', 'caterpillar', 'mouse', 'tail'];
     const kind = types[Math.floor(Math.random() * types.length)];
     critters.push({
       hole,
       kind,
       progress: 0, // 0..1 peek amount
       phase: 'rise', // rise | hold | duck
-      holdTimer: rand(1.1, 2.5),
+      holdTimer: rand(1.3, 2.7),
       phaseTime: rand(0, Math.PI * 2),
-      color: kind === 'caterpillar' ? '#C8FF3D' : kind === 'tail' ? '#5CE1FF' : '#FFE44D',
+      color: kind === 'caterpillar' ? '#D8FF3D' : kind === 'tail' ? '#5CE1FF' : '#FFE44D',
     });
     if (state && state.audio) state.audio.playRustle(true);
   }
@@ -65,7 +68,7 @@ export function createPeekabooGame() {
       tx: to.x,
       ty: to.y,
       t: 0,
-      dur: 0.72,
+      dur: 0.78,
       angle: Math.atan2(to.y - from.y, to.x - from.x),
     };
     if (state && state.audio) state.audio.playRustle(true);
@@ -77,8 +80,8 @@ export function createPeekabooGame() {
     critters = [];
     dasher = null;
     buildHoles();
-    spawnTimer = 0.25;
-    dashTimer = 4.2;
+    spawnTimer = 0.2;
+    dashTimer = 3.8;
     spawnCritter(null);
     if (state.players === 2) spawnCritter(null);
   }
@@ -96,7 +99,7 @@ export function createPeekabooGame() {
 
   function update(dt, state) {
     const mult = state.speedFactor;
-    const maxActive = state.players === 2 ? 3 : 2;
+    const maxActive = state.players === 2 ? 4 : 3;
 
     for (const h of holes) {
       if (h.wiggle > 0) h.wiggle = Math.max(0, h.wiggle - dt * 2.5);
@@ -105,26 +108,26 @@ export function createPeekabooGame() {
     spawnTimer -= dt;
     if (spawnTimer <= 0 && critters.length < maxActive) {
       spawnCritter(state);
-      spawnTimer = rand(0.55, 1.35) / Math.max(0.7, mult);
+      spawnTimer = rand(0.45, 1.15) / Math.max(0.7, mult);
     }
 
     dashTimer -= dt;
     if ((dashTimer <= 0 || state.idleBoost > 0) && !dasher) {
       launchDasher(state);
-      dashTimer = rand(4.5, 7.5);
+      dashTimer = rand(4.0, 6.8);
     }
 
     for (let i = critters.length - 1; i >= 0; i -= 1) {
       const c = critters[i];
-      c.phaseTime += dt * 7;
+      c.phaseTime += dt * 8.2;
       if (c.phase === 'rise') {
-        c.progress = Math.min(1, c.progress + dt * 2.2 * mult);
+        c.progress = Math.min(1, c.progress + dt * 2.4 * mult);
         if (c.progress >= 1) c.phase = 'hold';
       } else if (c.phase === 'hold') {
         c.holdTimer -= dt;
         if (c.holdTimer <= 0) c.phase = 'duck';
       } else if (c.phase === 'duck') {
-        c.progress = Math.max(0, c.progress - dt * 2.8 * mult);
+        c.progress = Math.max(0, c.progress - dt * 2.6 * mult);
         if (c.progress <= 0) {
           c.hole.occupied = false;
           critters.splice(i, 1);
@@ -145,25 +148,51 @@ export function createPeekabooGame() {
   }
 
   function handleHit(x, y, px, py, state) {
-    if (dasher && state.distToSegment(dasher.x, dasher.y, px, py, x, y) <= 52) {
+    let caught = false;
+    const hitScale = state.hitScale || 1.4;
+
+    if (dasher && state.distToSegment(dasher.x, dasher.y, px, py, x, y) <= 58 * hitScale) {
       state.registerCatch(dasher.x, dasher.y, '#FFE44D', '#5CE1FF');
       state.audio.playSqueak(false);
       dasher = null;
-      return;
+      return true;
     }
 
     for (let i = critters.length - 1; i >= 0; i -= 1) {
       const c = critters[i];
       const cy = c.hole.y - c.progress * c.hole.r * 0.52;
-      if (state.distToSegment(c.hole.x, cy, px, py, x, y) <= c.hole.r * 1.15) {
+      if (state.distToSegment(c.hole.x, cy, px, py, x, y) <= c.hole.r * 1.25 * hitScale) {
         state.registerCatch(c.hole.x, cy, c.color, '#2EB8FF');
         if (c.kind === 'mouse') state.audio.playSqueak(false);
+        else if (c.kind === 'caterpillar') state.audio.playSquish();
         else state.audio.playChirp(false);
         c.hole.occupied = false;
         critters.splice(i, 1);
-        spawnTimer = 0.35;
+        spawnTimer = 0.25;
+        caught = true;
       }
     }
+    return caught;
+  }
+
+  function onMissTap(x, y, state) {
+    // Tapping near any empty burrow makes a worm or mouse immediately peek out!
+    let nearest = null;
+    let bestD = Infinity;
+    for (const h of holes) {
+      if (h.occupied) continue;
+      const d = Math.hypot(h.x - x, h.y - y);
+      if (d < bestD) {
+        bestD = d;
+        nearest = h;
+      }
+    }
+    if (nearest) {
+      spawnCritter(state, nearest);
+      state.audio.playRustle(false);
+      return true;
+    }
+    return false;
   }
 
   function drawCritter(ctx, c, state) {
@@ -334,10 +363,11 @@ export function createPeekabooGame() {
     update,
     draw,
     onPointerDown(x, y, state) {
-      handleHit(x, y, x, y, state);
+      return handleHit(x, y, x, y, state);
     },
     onPointerMove(x, y, px, py, state) {
-      handleHit(x, y, px, py, state);
+      return handleHit(x, y, px, py, state);
     },
+    onMissTap,
   };
 }

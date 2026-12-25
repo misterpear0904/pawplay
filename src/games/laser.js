@@ -186,27 +186,45 @@ export function createLaserGame() {
   }
 
   function checkHit(x, y, px, py, state) {
+    let hit = false;
+    const hitScale = state.hitScale || 1.4;
     // Check catchable sparks first for instant tactile reward
     for (let i = sparks.length - 1; i >= 0; i -= 1) {
       const s = sparks[i];
-      if (state.distToSegment(s.x, s.y, px, py, x, y) <= 38) {
+      if (state.distToSegment(s.x, s.y, px, py, x, y) <= 46 * hitScale) {
         state.registerCatch(s.x, s.y, s.color, '#FFFFFF');
         state.audio.playLaserChime();
         sparks.splice(i, 1);
+        hit = true;
       }
     }
 
     for (const o of orbs) {
       if (o.state === 'respawn') continue;
-      if (state.distToSegment(o.x, o.y, px, py, x, y) <= 52) {
+      if (state.distToSegment(o.x, o.y, px, py, x, y) <= 58 * hitScale) {
         spawnCatchableSparks(o.x, o.y, o.haloColor);
         state.registerCatch(o.x, o.y, o.coreColor, o.haloColor);
         state.audio.playLaserChime();
         o.state = 'respawn';
-        o.timer = 0.72;
+        o.timer = 0.62;
         o.trail = [];
+        hit = true;
       }
     }
+    return hit;
+  }
+
+  function onMissTap(x, y) {
+    // Make the firefly zip teasingly right near the paw/nose tap!
+    for (const o of orbs) {
+      if (o.state === 'respawn') continue;
+      o.state = 'move';
+      o.mode = 'sweep';
+      o.tx = clamp(x + rand(-85, 85), 40, width - 40);
+      o.ty = clamp(y + rand(-85, 85), 40, height - 40);
+      o.timer = 0.7;
+    }
+    return false;
   }
 
   function draw(ctx, w, h, state) {
@@ -280,10 +298,11 @@ export function createLaserGame() {
     update,
     draw,
     onPointerDown(x, y, state) {
-      checkHit(x, y, x, y, state);
+      return checkHit(x, y, x, y, state);
     },
     onPointerMove(x, y, px, py, state) {
-      checkHit(x, y, px, py, state);
+      return checkHit(x, y, px, py, state);
     },
+    onMissTap,
   };
 }

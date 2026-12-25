@@ -156,27 +156,31 @@ export function createKoiGame() {
 
   function interact(x, y, px, py, state, isTap) {
     if (isTap) {
-      addRipple(x, y, 105, 'rgba(124, 228, 255, 0.55)', 2.5);
-    } else if (state.time - lastRippleMove > 0.14) {
+      addRipple(x, y, 120, 'rgba(124, 228, 255, 0.68)', 2.8);
+    } else if (state.time - lastRippleMove > 0.12) {
       lastRippleMove = state.time;
-      addRipple(x, y, 65, 'rgba(124, 228, 255, 0.35)', 1.6);
+      addRipple(x, y, 72, 'rgba(124, 228, 255, 0.4)', 1.8);
     }
 
+    const hitScale = state.hitScale || 1.4;
     let caught = false;
     for (const f of fish) {
-      const d = state.distToSegment(f.x, f.y, px, py, x, y);
-      if (d <= 44 * f.scale && f.hitCooldown <= 0) {
-        f.hitCooldown = 0.7;
+      let d = state.distToSegment(f.x, f.y, px, py, x, y);
+      for (let s = 2; s < f.spine.length; s += 2) {
+        d = Math.min(d, state.distToSegment(f.spine[s].x, f.spine[s].y, px, py, x, y));
+      }
+      if (d <= 52 * f.scale * hitScale && f.hitCooldown <= 0) {
+        f.hitCooldown = 0.55;
         f.dartTimer = 1.05;
         f.targetAngle = Math.atan2(f.y - y, f.x - x) + rand(-0.4, 0.4);
         f.angle = f.targetAngle;
-        addRipple(f.x, f.y, 150, 'rgba(255, 225, 77, 0.78)', 3.4);
-        addRipple(f.x, f.y, 110, 'rgba(255, 255, 255, 0.6)', 2.0);
+        addRipple(f.x, f.y, 160, 'rgba(255, 225, 77, 0.85)', 3.6);
+        addRipple(f.x, f.y, 118, 'rgba(255, 255, 255, 0.65)', 2.2);
         state.registerCatch(f.x, f.y, f.body, '#5CE1FF');
         state.audio.playWaterPlop(true);
         caught = true;
-      } else if (d <= 120 && f.dartTimer <= 0.1) {
-        f.dartTimer = 0.5;
+      } else if (d <= 145 * hitScale && f.dartTimer <= 0.1) {
+        f.dartTimer = 0.55;
         f.targetAngle = Math.atan2(f.y - y, f.x - x) + rand(-0.6, 0.6);
       }
     }
@@ -184,6 +188,18 @@ export function createKoiGame() {
     if (isTap && !caught) {
       state.audio.playWaterPlop(false);
     }
+    return caught;
+  }
+
+  function onMissTap(x, y) {
+    // Distant koi swim curiously toward the water ripple!
+    for (const f of fish) {
+      const d = Math.hypot(f.x - x, f.y - y);
+      if (d > 160 && f.dartTimer <= 0) {
+        f.targetAngle = Math.atan2(y - f.y, x - f.x) + rand(-0.35, 0.35);
+      }
+    }
+    return true; // Water plop already played
   }
 
   function draw(ctx, w, h, state) {
@@ -340,10 +356,11 @@ export function createKoiGame() {
     update,
     draw,
     onPointerDown(x, y, state) {
-      interact(x, y, x, y, state, true);
+      return interact(x, y, x, y, state, true);
     },
     onPointerMove(x, y, px, py, state) {
-      interact(x, y, px, py, state, false);
+      return interact(x, y, px, py, state, false);
     },
+    onMissTap,
   };
 }

@@ -20,11 +20,19 @@ export function loadSettings() {
     if (!raw) return { ...DEFAULT_SETTINGS, enabledGames: [...DEFAULT_SETTINGS.enabledGames] };
     const parsed = JSON.parse(raw);
     const validIds = new Set(GAMES.map((g) => g.id));
-    const enabled = Array.isArray(parsed.enabledGames)
+    const allIds = GAMES.map((g) => g.id);
+    const prevKnown = Array.isArray(parsed.knownGames) ? new Set(parsed.knownGames) : null;
+    let enabled = Array.isArray(parsed.enabledGames)
       ? parsed.enabledGames.filter((id) => validIds.has(id))
-      : [...DEFAULT_SETTINGS.enabledGames];
+      : [...allIds];
+    // Automatically add any newly released games to returning users' shuffle pool
+    const newGames = allIds.filter((id) => !prevKnown || !prevKnown.has(id));
+    for (const id of newGames) {
+      if (!enabled.includes(id)) enabled.unshift(id);
+    }
+
     const rawMinutes = Number(parsed.windDownMinutes);
-    let sessionMode = parsed.sessionMode === 'continuous' || parsed.sessionMode === 'timed'
+    const sessionMode = parsed.sessionMode === 'continuous' || parsed.sessionMode === 'timed'
       ? parsed.sessionMode
       : rawMinutes === 0
         ? 'continuous'
@@ -32,23 +40,28 @@ export function loadSettings() {
     const windDownMinutes = Number.isFinite(rawMinutes) && rawMinutes >= 1
       ? Math.min(180, Math.round(rawMinutes))
       : DEFAULT_SETTINGS.windDownMinutes;
+    const sensitivity = parsed.sensitivity === 'standard' ? 'standard' : 'forgiving';
+
     return {
       ...DEFAULT_SETTINGS,
       ...parsed,
       sessionMode,
       windDownMinutes,
-      enabledGames: enabled.length > 0 ? enabled : [...DEFAULT_SETTINGS.enabledGames],
+      sensitivity,
+      knownGames: allIds,
+      enabledGames: enabled.length > 0 ? enabled : [...allIds],
       players: parsed.players === 1 ? 1 : 2,
       volume: typeof parsed.volume === 'number' ? Math.max(0, Math.min(1, parsed.volume)) : DEFAULT_SETTINGS.volume,
     };
   } catch {
-    return { ...DEFAULT_SETTINGS, enabledGames: [...DEFAULT_SETTINGS.enabledGames] };
+    return { ...DEFAULT_SETTINGS, enabledGames: [...DEFAULT_SETTINGS.enabledGames], knownGames: GAMES.map((g) => g.id) };
   }
 }
 
 export function saveSettings(settings) {
   try {
-    localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings));
+    const payload = { ...settings, knownGames: GAMES.map((g) => g.id) };
+    localStorage.setItem(SETTINGS_KEY, JSON.stringify(payload));
   } catch {
     // Ignore storage quota or private browsing errors
   }

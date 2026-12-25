@@ -179,32 +179,49 @@ export function createRibbonGame() {
   }
 
   function handleHit(x, y, px, py, state) {
+    let caught = false;
+    const hitScale = state.hitScale || 1.4;
     for (const w of wands) {
       if (w.catchCooldown > 0) continue;
-      // Check feather head tip + first few ribbon segments
+      // Check feather head tip + entire silk ribbon length!
       const tipDist = state.distToSegment(w.x, w.y, px, py, x, y);
-      let hit = tipDist <= 56;
+      let hit = tipDist <= 62 * hitScale;
+      let hitPt = { x: w.x, y: w.y };
       if (!hit) {
-        for (let i = 1; i < 6; i += 1) {
+        for (let i = 1; i < w.segments.length; i += 2) {
           const s = w.segments[i];
-          if (state.distToSegment(s.x, s.y, px, py, x, y) <= 34) {
+          if (state.distToSegment(s.x, s.y, px, py, x, y) <= 40 * hitScale) {
             hit = true;
+            hitPt = s;
             break;
           }
         }
       }
       if (hit) {
-        w.catchCooldown = 0.65;
-        spawnLooseFeathers(w.x, w.y, w.featherColors);
-        state.registerCatch(w.x, w.y, w.ribbonColor, w.stripeColor);
+        w.catchCooldown = 0.52;
+        spawnLooseFeathers(hitPt.x, hitPt.y, w.featherColors);
+        state.registerCatch(hitPt.x, hitPt.y, w.ribbonColor, w.stripeColor);
         state.audio.playFeatherWhoosh();
         // Whip away energetically to new side
         w.tx = width - w.x + rand(-80, 80);
         w.ty = clamp(rand(80, height - 80), 80, height - 80);
         w.state = 'sweep';
         w.timer = 1.4;
+        caught = true;
       }
     }
+    return caught;
+  }
+
+  function onMissTap(x, y) {
+    // Flick the feather ribbon playfully toward the cat's paw!
+    for (const w of wands) {
+      w.tx = clamp(x + rand(-70, 70), 50, width - 50);
+      w.ty = clamp(y + rand(-70, 70), 50, height - 50);
+      w.state = 'sweep';
+      w.timer = 0.9;
+    }
+    return false;
   }
 
   function drawFeather(ctx, length, widthF, color, angle) {
@@ -305,10 +322,11 @@ export function createRibbonGame() {
     update,
     draw,
     onPointerDown(x, y, state) {
-      handleHit(x, y, x, y, state);
+      return handleHit(x, y, x, y, state);
     },
     onPointerMove(x, y, px, py, state) {
-      handleHit(x, y, px, py, state);
+      return handleHit(x, y, px, py, state);
     },
+    onMissTap,
   };
 }

@@ -12,6 +12,114 @@ export const SPEED_MULTIPLIERS = {
 
 export const GAMES = [
   {
+    id: 'worms',
+    name: 'Wiggle Worms',
+    category: 'active',
+    categoryLabel: 'Active Hunt',
+    tagline: 'Inchworms that stretch, curl, and split into speedy mini-worms.',
+    catAppeal: 'Continuous accordion undulation locks feline gaze; tapping anywhere kicks up soil and lures worms over.',
+    accent: '#D8FF3D',
+    previewSvg: `
+      <svg viewBox="0 0 240 135" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <rect width="240" height="135" fill="#0E1510"/>
+        <ellipse cx="44" cy="102" rx="32" ry="16" fill="#060907" stroke="#D8FF3D" stroke-opacity="0.18" stroke-width="1.5"/>
+        <ellipse cx="196" cy="34" rx="28" ry="14" fill="#060907" stroke="#D8FF3D" stroke-opacity="0.18" stroke-width="1.5"/>
+        <g>
+          <circle cx="76" cy="86" r="8" fill="#89E01E"/>
+          <circle cx="90" cy="78" r="9.5" fill="#D8FF3D"/>
+          <circle cx="105" cy="68" r="10.5" fill="#89E01E"/>
+          <circle cx="121" cy="64" r="11" fill="#D8FF3D"/>
+          <circle cx="137" cy="70" r="10.5" fill="#89E01E"/>
+          <circle cx="152" cy="64" r="10" fill="#D8FF3D"/>
+          <circle cx="166" cy="54" r="10.5" fill="#F4FFB0"/>
+          <circle cx="169" cy="50" r="2.3" fill="#0B1017"/>
+          <circle cx="171" cy="57" r="2.3" fill="#0B1017"/>
+          <path d="M174 49 L185 41 M175 56 L186 60" stroke="#FFF599" stroke-width="1.8" stroke-linecap="round"/>
+        </g>
+        <g transform="translate(0, 12)">
+          <circle cx="108" cy="100" r="6" fill="#1EA6E0"/>
+          <circle cx="118" cy="96" r="6.8" fill="#4CE0FF"/>
+          <circle cx="129" cy="100" r="6.5" fill="#1EA6E0"/>
+          <circle cx="139" cy="94" r="7" fill="#E6FBFF"/>
+        </g>
+      </svg>
+    `,
+  },
+  {
+    id: 'rug',
+    name: 'Under the Rug',
+    category: 'active',
+    categoryLabel: 'Active Hunt',
+    tagline: 'Rustling lumps under a dark blanket with wiggly peeking tails.',
+    catAppeal: 'Recreates cats’ favorite blanket-pounce game—poking anywhere ripples the rug and lures a tail out.',
+    accent: '#FFE44D',
+    previewSvg: `
+      <svg viewBox="0 0 240 135" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <rect width="240" height="135" fill="#141A26"/>
+        <path d="M0 36 H240 M0 72 H240 M0 108 H240 M48 0 V135 M96 0 V135 M144 0 V135 M192 0 V135" stroke="#FFFFFF" stroke-opacity="0.04"/>
+        <ellipse cx="108" cy="70" rx="52" ry="34" fill="#FFE44D" fill-opacity="0.24"/>
+        <path d="M126 48 A30 30 0 0 1 126 92" fill="none" stroke="#FFE44D" stroke-width="2.5" stroke-opacity="0.65"/>
+        <path d="M132 70 C152 54, 170 86, 192 68" fill="none" stroke="#5CE1FF" stroke-width="8" stroke-linecap="round"/>
+        <circle cx="192" cy="68" r="4.5" fill="#FFFFFF"/>
+      </svg>
+    `,
+  },
+  {
+    id: 'spider',
+    name: 'Spider Drop',
+    category: 'active',
+    categoryLabel: 'Active Hunt',
+    tagline: 'Bouncy striped spiders dangling from springy silk threads.',
+    catAppeal: 'Dangles and rebounds like an elastic cat toy; tapping empty space plucks the silk thread to bounce them.',
+    accent: '#FFE44D',
+    previewSvg: `
+      <svg viewBox="0 0 240 135" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <rect width="240" height="135" fill="#0C1320"/>
+        <line x1="88" y1="0" x2="88" y2="66" stroke="#CCF0FF" stroke-opacity="0.55" stroke-width="1.8"/>
+        <line x1="164" y1="0" x2="164" y2="88" stroke="#CCF0FF" stroke-opacity="0.55" stroke-width="1.8"/>
+        <g transform="translate(88, 72)">
+          <path d="M-9 -6 L-24 -14 M-10 0 L-26 2 M-9 6 L-22 16 M9 -6 L24 -14 M10 0 L26 2 M9 6 L22 16" stroke="#FFE44D" stroke-width="2.4" stroke-linecap="round"/>
+          <ellipse cx="0" cy="-2" rx="11" ry="13" fill="#FFE44D"/>
+          <path d="M-8 -6 H8 M-9 0 H9" stroke="#2EB8FF" stroke-width="2.4"/>
+          <circle cx="0" cy="11" r="7" fill="#2EB8FF"/>
+          <circle cx="-3" cy="12" r="2" fill="#080C14"/>
+          <circle cx="3" cy="12" r="2" fill="#080C14"/>
+        </g>
+        <g transform="translate(164, 92) scale(0.84)">
+          <path d="M-9 -6 L-24 -14 M-10 0 L-26 2 M-9 6 L-22 16 M9 -6 L24 -14 M10 0 L26 2 M9 6 L22 16" stroke="#47C6FF" stroke-width="2.4" stroke-linecap="round"/>
+          <ellipse cx="0" cy="-2" rx="11" ry="13" fill="#47C6FF"/>
+          <circle cx="0" cy="11" r="7" fill="#FFE44D"/>
+        </g>
+      </svg>
+    `,
+  },
+  {
+    id: 'bubbles',
+    name: 'Bubble Critters',
+    category: 'calm',
+    categoryLabel: 'Calm Sensory',
+    tagline: 'Easy-to-boop bubbles trapping tiny wriggling worms inside.',
+    catAppeal: 'Ideal for light nose taps—popping any big bubble releases a speedy mini-worm to chase.',
+    accent: '#5CE1FF',
+    previewSvg: `
+      <svg viewBox="0 0 240 135" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <rect width="240" height="135" fill="#0A1727"/>
+        <g transform="translate(88, 66)">
+          <circle r="34" fill="#5CE1FF" fill-opacity="0.14" stroke="#5CE1FF" stroke-width="2.4"/>
+          <path d="M-14 4 Q0 -10 14 4" fill="none" stroke="#D8FF3D" stroke-width="7" stroke-linecap="round"/>
+          <ellipse cx="-12" cy="-12" rx="8" ry="4" transform="rotate(-40 -12 -12)" fill="#FFFFFF" opacity="0.6"/>
+        </g>
+        <g transform="translate(164, 52)">
+          <circle r="26" fill="#FFE44D" fill-opacity="0.14" stroke="#FFE44D" stroke-width="2.2"/>
+          <circle r="7" fill="#FFE44D"/>
+          <circle r="3" fill="#FFFFFF"/>
+          <ellipse cx="-9" cy="-9" rx="6" ry="3" transform="rotate(-40 -9 -9)" fill="#FFFFFF" opacity="0.6"/>
+        </g>
+        <circle cx="152" cy="102" r="14" fill="none" stroke="#5CE1FF" stroke-opacity="0.45" stroke-width="2"/>
+      </svg>
+    `,
+  },
+  {
     id: 'mouse',
     name: 'Mouse Scurry',
     category: 'active',
@@ -199,12 +307,15 @@ export const GAMES = [
 
 export const GAME_MAP = Object.fromEntries(GAMES.map((g) => [g.id, g]));
 
+export const WORM_FAVORITE_IDS = ['worms', 'peekaboo', 'rug', 'bubbles', 'ribbon'];
+
 export const DEFAULT_SETTINGS = {
   players: 2, // 1 or 2 cats on one screen
-  shuffleMinutes: 2, // 0 = off, else 1, 2, 3, 5
+  shuffleMinutes: 2, // 0 = off, else 0.5 (30s), 1, 2, 3, 5
   soundMode: 'full', // 'off' | 'gentle' | 'full'
   volume: 0.7, // 0..1
   speed: 'natural', // 'chill' | 'natural' | 'zoomies'
+  sensitivity: 'forgiving', // 'forgiving' | 'standard'
   sessionMode: 'timed', // 'continuous' | 'timed'
   windDownMinutes: 10, // positive integer 1..180 used when sessionMode === 'timed'
   haptics: true,

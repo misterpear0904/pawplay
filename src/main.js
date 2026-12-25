@@ -2,7 +2,7 @@
  * PawPlay — Application entry point wiring UI, Engine, Wake Lock, Fullscreen,
  * Cat-Proof 2-Second Hold Pill, PWA Install Prompt, and Service Worker.
  */
-import { GAMES, GAME_MAP } from './config.js';
+import { GAMES, GAME_MAP, WORM_FAVORITE_IDS } from './config.js';
 import { loadSettings, saveSettings, loadStats, recordCatch, resetStats } from './storage.js';
 import { SoundEngine } from './audio.js';
 import { GameEngine } from './engine.js';
@@ -304,6 +304,7 @@ document.querySelectorAll('.chip[data-preset]').forEach((chip) => {
   chip.addEventListener('click', () => {
     const preset = chip.dataset.preset;
     if (preset === 'all') settings.enabledGames = GAMES.map((g) => g.id);
+    else if (preset === 'worms') settings.enabledGames = [...WORM_FAVORITE_IDS];
     else if (preset === 'active') settings.enabledGames = GAMES.filter((g) => g.category === 'active').map((g) => g.id);
     else if (preset === 'calm') settings.enabledGames = GAMES.filter((g) => g.category === 'calm').map((g) => g.id);
     saveSettings(settings);
