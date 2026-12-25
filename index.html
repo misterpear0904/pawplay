@@ -152,14 +152,29 @@
             </div>
           </div>
 
-          <div class="control-card">
-            <span class="control-label">Wind-down timer</span>
-            <p class="control-help">Slows prey during the final minute and prompts a real treat reward.</p>
-            <div class="segmented" data-setting="windDownMinutes">
-              <button type="button" class="seg-btn" data-value="0" id="ctrl-wind-0">Off</button>
-              <button type="button" class="seg-btn" data-value="5" id="ctrl-wind-5">5m</button>
-              <button type="button" class="seg-btn" data-value="10" id="ctrl-wind-10">10m</button>
-              <button type="button" class="seg-btn" data-value="15" id="ctrl-wind-15">15m</button>
+          <div class="control-card control-card-wide">
+            <span class="control-label">Session mode</span>
+            <p class="control-help">Play continuously non-stop, or choose how many minutes to play before a gentle cooldown and stop.</p>
+            <div class="session-mode-row">
+              <div class="segmented" data-setting="sessionMode">
+                <button type="button" class="seg-btn" data-value="continuous" id="ctrl-session-continuous">Continuous (Non-stop)</button>
+                <button type="button" class="seg-btn" data-value="timed" id="ctrl-session-timed">Timed + Cooldown</button>
+              </div>
+              <span class="session-note" id="ctrl-session-note">Plays 9 min at full speed, then cools down for 1 min and stops.</span>
+            </div>
+            <div class="timed-duration-row" id="timed-duration-row">
+              <div class="segmented segmented-presets" data-setting="windDownMinutes">
+                <button type="button" class="seg-btn" data-value="5" id="ctrl-wind-5">5m</button>
+                <button type="button" class="seg-btn" data-value="10" id="ctrl-wind-10">10m</button>
+                <button type="button" class="seg-btn" data-value="15" id="ctrl-wind-15">15m</button>
+                <button type="button" class="seg-btn" data-value="20" id="ctrl-wind-20">20m</button>
+                <button type="button" class="seg-btn" data-value="30" id="ctrl-wind-30">30m</button>
+              </div>
+              <label class="custom-min-control" for="ctrl-wind-custom">
+                <span>Custom:</span>
+                <input type="number" id="ctrl-wind-custom" min="1" max="180" step="1" value="10" inputmode="numeric" />
+                <span>min</span>
+              </label>
             </div>
           </div>
 
@@ -222,6 +237,7 @@
           </div>
           <div class="drawer-meta">
             <span id="drawer-shuffle-timer">Next shuffle: 2:00</span>
+            <span id="drawer-session-timer">Cooldown in: 10:00</span>
             <span id="drawer-session-catches">0 catches</span>
           </div>
         </div>
@@ -257,6 +273,13 @@
               <button type="button" class="seg-btn" data-value="full">Full</button>
               <button type="button" class="seg-btn" data-value="gentle">Gentle</button>
               <button type="button" class="seg-btn" data-value="off">Mute</button>
+            </div>
+          </div>
+          <div class="drawer-ctrl">
+            <span>Session</span>
+            <div class="segmented segmented-dark" data-setting="sessionMode">
+              <button type="button" class="seg-btn" data-value="continuous">Non-stop</button>
+              <button type="button" class="seg-btn" data-value="timed">Timed</button>
             </div>
           </div>
         </div>

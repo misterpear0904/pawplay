@@ -200,8 +200,16 @@ export class GameEngine {
   }
 
   getRemainingSessionSeconds() {
-    if (!this.settings.windDownMinutes) return null;
+    if (this.settings.sessionMode === 'continuous' || !this.settings.windDownMinutes) return null;
     return Math.max(0, this.settings.windDownMinutes * 60 - this.sessionElapsed);
+  }
+
+  isCoolingDown() {
+    const rem = this.getRemainingSessionSeconds();
+    if (rem === null) return false;
+    const total = this.settings.windDownMinutes * 60;
+    const windowSec = Math.min(60, total);
+    return rem > 0 && rem <= windowSec;
   }
 
   _getCanvasCoords(ev) {
@@ -347,10 +355,10 @@ export class GameEngine {
       this.sessionElapsed += dt;
       this.shuffleElapsed += dt;
 
-      // Speed factor including gentle final-60s wind-down taper
+      // Speed factor including gentle final-minute cooldown taper before stopping
       let speedFactor = SPEED_MULTIPLIERS[this.settings.speed] || 1.0;
-      const windDownSec = this.settings.windDownMinutes * 60;
-      if (windDownSec > 0) {
+      if (this.settings.sessionMode === 'timed' && this.settings.windDownMinutes > 0) {
+        const windDownSec = this.settings.windDownMinutes * 60;
         const remaining = windDownSec - this.sessionElapsed;
         if (remaining <= 0) {
           this.audio.playWindDownChime();
@@ -361,8 +369,9 @@ export class GameEngine {
           this.rafId = requestAnimationFrame(this._tick);
           return;
         }
-        if (remaining < 60) {
-          const t = remaining / 60; // 1 -> 0
+        const cooldownWindow = Math.min(60, windDownSec);
+        if (remaining < cooldownWindow) {
+          const t = remaining / cooldownWindow; // 1 -> 0
           speedFactor *= 0.35 + 0.65 * t;
         }
       }

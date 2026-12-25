@@ -205,7 +205,8 @@ export const DEFAULT_SETTINGS = {
   soundMode: 'full', // 'off' | 'gentle' | 'full'
   volume: 0.7, // 0..1
   speed: 'natural', // 'chill' | 'natural' | 'zoomies'
-  windDownMinutes: 10, // 0 = off, else 5, 10, 15
+  sessionMode: 'timed', // 'continuous' | 'timed'
+  windDownMinutes: 10, // positive integer 1..180 used when sessionMode === 'timed'
   haptics: true,
   enabledGames: GAMES.map((g) => g.id),
 };

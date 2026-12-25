@@ -1,4 +1,4 @@
-const CACHE_NAME = 'pawplay-v1';
+const CACHE_NAME = 'pawplay-v2';
 
 const PRECACHE_URLS = [
   './',

@@ -23,9 +23,20 @@ export function loadSettings() {
     const enabled = Array.isArray(parsed.enabledGames)
       ? parsed.enabledGames.filter((id) => validIds.has(id))
       : [...DEFAULT_SETTINGS.enabledGames];
+    const rawMinutes = Number(parsed.windDownMinutes);
+    let sessionMode = parsed.sessionMode === 'continuous' || parsed.sessionMode === 'timed'
+      ? parsed.sessionMode
+      : rawMinutes === 0
+        ? 'continuous'
+        : 'timed';
+    const windDownMinutes = Number.isFinite(rawMinutes) && rawMinutes >= 1
+      ? Math.min(180, Math.round(rawMinutes))
+      : DEFAULT_SETTINGS.windDownMinutes;
     return {
       ...DEFAULT_SETTINGS,
       ...parsed,
+      sessionMode,
+      windDownMinutes,
       enabledGames: enabled.length > 0 ? enabled : [...DEFAULT_SETTINGS.enabledGames],
       players: parsed.players === 1 ? 1 : 2,
       volume: typeof parsed.volume === 'number' ? Math.max(0, Math.min(1, parsed.volume)) : DEFAULT_SETTINGS.volume,

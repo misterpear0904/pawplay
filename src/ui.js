@@ -90,9 +90,12 @@ export function syncControlsUI(settings) {
   const shuffleText = settings.shuffleMinutes > 0 && activeCount >= 2
     ? `${settings.shuffleMinutes}m rotate`
     : 'No rotate';
+  const sessionSummary = settings.sessionMode === 'continuous'
+    ? 'Continuous'
+    : `${settings.windDownMinutes}m + cooldown`;
   const summary = document.getElementById('hero-pool-summary');
   if (summary) {
-    summary.textContent = `${activeCount} ${activeCount === 1 ? 'game' : 'games'} in shuffle · ${settings.players} ${settings.players === 1 ? 'Cat' : 'Cats'} · ${shuffleText}`;
+    summary.textContent = `${activeCount} ${activeCount === 1 ? 'game' : 'games'} in shuffle · ${settings.players} ${settings.players === 1 ? 'Cat' : 'Cats'} · ${shuffleText} · ${sessionSummary}`;
   }
 
   // Segmented buttons across home & drawer
@@ -103,6 +106,26 @@ export function syncControlsUI(settings) {
       btn.classList.toggle('is-active', btn.dataset.value === current);
     });
   });
+
+  // Session mode row visibility & helper text
+  const timedRow = document.getElementById('timed-duration-row');
+  if (timedRow) {
+    timedRow.hidden = settings.sessionMode === 'continuous';
+  }
+  const sessionNote = document.getElementById('ctrl-session-note');
+  if (sessionNote) {
+    if (settings.sessionMode === 'continuous') {
+      sessionNote.textContent = 'Plays non-stop until you pause or exit from the Hold 2s menu.';
+    } else if (settings.windDownMinutes <= 1) {
+      sessionNote.textContent = 'Plays with a gentle 1 min cooldown, then stops.';
+    } else {
+      sessionNote.textContent = `Plays ${settings.windDownMinutes - 1} min at full speed, then cools down for 1 min and stops.`;
+    }
+  }
+  const customMinInput = document.getElementById('ctrl-wind-custom');
+  if (customMinInput && document.activeElement !== customMinInput) {
+    customMinInput.value = String(settings.windDownMinutes);
+  }
 
   // Preset chips active state
   const allIds = GAMES.map((g) => g.id);

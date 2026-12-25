@@ -28,6 +28,7 @@ const holdRingProgress = document.getElementById('hold-ring-progress');
 const humanDrawer = document.getElementById('human-drawer');
 const drawerTitle = document.getElementById('drawer-title');
 const drawerShuffleTimer = document.getElementById('drawer-shuffle-timer');
+const drawerSessionTimer = document.getElementById('drawer-session-timer');
 const drawerSessionCatches = document.getElementById('drawer-session-catches');
 const drawerGameList = document.getElementById('drawer-game-list');
 const winddownOverlay = document.getElementById('winddown-overlay');
@@ -53,9 +54,14 @@ const engine = new GameEngine(canvas, audio, settings, {
     });
   },
   onSessionComplete(sessionCount) {
+    if (drawerTimerInterval) {
+      clearInterval(drawerTimerInterval);
+      drawerTimerInterval = null;
+    }
     winddownCatches.textContent = `${sessionCount} ${sessionCount === 1 ? 'catch' : 'catches'}`;
     humanDrawer.hidden = true;
     winddownOverlay.hidden = false;
+    releaseWakeLock();
   },
 });
 engine.attach();
@@ -137,6 +143,16 @@ function updateDrawerMeta() {
   const rem = engine.getRemainingShuffleSeconds();
   if (drawerShuffleTimer) {
     drawerShuffleTimer.textContent = rem === null ? 'Shuffle: Off' : `Next shuffle: ${formatSeconds(rem)}`;
+  }
+  if (drawerSessionTimer) {
+    const sessRem = engine.getRemainingSessionSeconds();
+    if (sessRem === null) {
+      drawerSessionTimer.textContent = 'Session: Continuous';
+    } else if (engine.isCoolingDown()) {
+      drawerSessionTimer.textContent = `Cooling down: ${formatSeconds(sessRem)}`;
+    } else {
+      drawerSessionTimer.textContent = `Stops in: ${formatSeconds(sessRem)}`;
+    }
   }
   if (drawerSessionCatches) {
     const c = engine.sessionCatches;
@@ -304,6 +320,7 @@ document.querySelectorAll('.segmented[data-setting]').forEach((group) => {
       const raw = btn.dataset.value;
       if (key === 'players' || key === 'shuffleMinutes' || key === 'windDownMinutes') {
         settings[key] = Number(raw);
+        if (key === 'windDownMinutes') settings.sessionMode = 'timed';
       } else {
         settings[key] = raw;
       }
@@ -314,6 +331,31 @@ document.querySelectorAll('.segmented[data-setting]').forEach((group) => {
     });
   });
 });
+
+// Custom timed session minutes input
+const customMinInput = document.getElementById('ctrl-wind-custom');
+if (customMinInput) {
+  const applyCustomMinutes = (clampInput = false) => {
+    const parsed = Math.round(Number(customMinInput.value));
+    if (!Number.isFinite(parsed) || parsed < 1) {
+      if (clampInput) {
+        customMinInput.value = String(settings.windDownMinutes);
+      }
+      return;
+    }
+    const clamped = Math.min(180, parsed);
+    settings.windDownMinutes = clamped;
+    settings.sessionMode = 'timed';
+    if (clampInput) customMinInput.value = String(clamped);
+    saveSettings(settings);
+    engine.updateSettings(settings);
+    syncControlsUI(settings);
+    updateDrawerMeta();
+  };
+  customMinInput.addEventListener('input', () => applyCustomMinutes(false));
+  customMinInput.addEventListener('change', () => applyCustomMinutes(true));
+  customMinInput.addEventListener('blur', () => applyCustomMinutes(true));
+}
 
 // Volume slider & haptics
 const volInput = document.getElementById('ctrl-volume');
@@ -339,10 +381,15 @@ document.getElementById('drawer-next-game').addEventListener('click', () => {
 });
 document.getElementById('drawer-call-cats').addEventListener('click', () => audio.playCallCats());
 document.getElementById('drawer-wind-down').addEventListener('click', () => {
+  if (drawerTimerInterval) {
+    clearInterval(drawerTimerInterval);
+    drawerTimerInterval = null;
+  }
   audio.playWindDownChime();
   winddownCatches.textContent = `${engine.sessionCatches} ${engine.sessionCatches === 1 ? 'catch' : 'catches'}`;
   humanDrawer.hidden = true;
   winddownOverlay.hidden = false;
+  releaseWakeLock();
 });
 document.getElementById('drawer-exit').addEventListener('click', exitToSetup);
 

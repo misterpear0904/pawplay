@@ -20,7 +20,7 @@ A science-backed, installable Progressive Web App (PWA) of interactive games for
 
 - **Cat-Visible Colors:** Dichromatic feline vision distinguishes blues/cyans and yellow-greens best over dark matte backgrounds (reds look muted).
 - **Lifelike Prey Motion:** Alternates freezes with micro-twitches, curved cruises, sudden sprints, and edge hideouts instead of monotonous constant-speed motion.
-- **Anti-Frustration Capture Loop:** Generous paw-sized hitboxes, swipe-to-catch detection, particle + haptic payoffs, and a **Session Wind-Down Timer** that gradually slows prey in the final minute and reminds you to toss a real treat to finish the hunt cycle.
+- **Anti-Frustration Capture Loop:** Generous paw-sized hitboxes, swipe-to-catch detection, particle + haptic payoffs, and a choice between **Continuous (Non-stop)** play or **Timed + Cooldown** (5/10/15/20/30m presets or custom minutes) that slows prey during the final minute and stops with a treat reminder.
 - **Cat-Tuned Web Audio:** Zero-dependency synthesized squeaks, bird/cricket chirps, dry-leaf rustles, water plops, and reward chimes (`Full Prey`, `Gentle`, `Muted`) plus a **Call Cats** chime button.
 - **Smart Shuffle & 2-Cat Mode:** Automatically rotates enabled games with smooth cross-fades and spreads multiple prey across opposite screen zones.
 - **Cat-Proof Controls:** Fullscreen `100dvh` canvas with `touch-action: none` and a tiny **Hold 2s** pill in the corner (single-finger 2-second hold required to open the human menu).
