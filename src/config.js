@@ -1,0 +1,211 @@
+/**
+ * PawPlay — Game catalog, feline science notes, and default settings.
+ * All prey palettes use dichromatic cat-visible colors:
+ *   blues/cyans (~450nm), yellows/yellow-greens (~555nm), and crisp white luminance contrast.
+ */
+
+export const SPEED_MULTIPLIERS = {
+  chill: 0.68,
+  natural: 1.0,
+  zoomies: 1.38,
+};
+
+export const GAMES = [
+  {
+    id: 'mouse',
+    name: 'Mouse Scurry',
+    category: 'active',
+    categoryLabel: 'Active Hunt',
+    tagline: 'Freeze, twitch, and bolt between dark edge burrows.',
+    catAppeal: 'Simulates real rodent burst-and-freeze pacing with a whip tail and high-pitched squeak.',
+    accent: '#FFE44D',
+    previewSvg: `
+      <svg viewBox="0 0 240 135" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <rect width="240" height="135" fill="#13161B"/>
+        <ellipse cx="38" cy="112" rx="34" ry="18" fill="#07090C"/>
+        <ellipse cx="204" cy="24" rx="32" ry="16" fill="#07090C"/>
+        <path d="M58 84 Q78 92 94 82 Q108 74 122 72" fill="none" stroke="#9EE7FF" stroke-width="3" stroke-linecap="round"/>
+        <g transform="translate(142,68) rotate(-14)">
+          <ellipse cx="0" cy="0" rx="22" ry="13" fill="#FFF2A6"/>
+          <circle cx="-16" cy="-9" r="6" fill="#2EB8FF"/>
+          <circle cx="-16" cy="9" r="6" fill="#2EB8FF"/>
+          <circle cx="-16" cy="-9" r="3" fill="#B6ECFF"/>
+          <circle cx="-16" cy="9" r="3" fill="#B6ECFF"/>
+          <ellipse cx="20" cy="0" rx="4.5" ry="3.5" fill="#5CE1FF"/>
+          <circle cx="10" cy="-5" r="2.2" fill="#0B1017"/>
+          <circle cx="10" cy="5" r="2.2" fill="#0B1017"/>
+          <path d="M18 -3 L32 -10 M18 0 L34 0 M18 3 L32 10" stroke="#E8F9FF" stroke-width="1.2" opacity="0.8"/>
+        </g>
+      </svg>
+    `,
+  },
+  {
+    id: 'koi',
+    name: 'Koi Pond',
+    category: 'calm',
+    categoryLabel: 'Calm Sensory',
+    tagline: 'Luminous gold and cyan koi gliding beneath lily pads.',
+    catAppeal: 'Ripple feedback rewards every tap on the water, making cautious cats lean in and splash.',
+    accent: '#5CE1FF',
+    previewSvg: `
+      <svg viewBox="0 0 240 135" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <rect width="240" height="135" fill="#071A26"/>
+        <circle cx="118" cy="68" r="26" fill="none" stroke="#5CE1FF" stroke-opacity="0.35" stroke-width="1.6"/>
+        <circle cx="118" cy="68" r="42" fill="none" stroke="#5CE1FF" stroke-opacity="0.18" stroke-width="1.2"/>
+        <path d="M192 98 a24 24 0 1 1 -10 -19 l-10 19 z" fill="#17383E" opacity="0.85"/>
+        <path d="M40 34 a18 18 0 1 1 8 15 l-8 -15 z" fill="#16353B" opacity="0.8"/>
+        <g transform="translate(108,66) rotate(-18)">
+          <path d="M22 0 Q6 -11 -10 -5 Q-22 -2 -30 0 Q-22 2 -10 5 Q6 11 22 0 Z" fill="#FFE14D"/>
+          <path d="M-28 0 Q-40 -12 -44 -8 Q-36 0 -44 8 Q-40 12 -28 0 Z" fill="#FFF7B8" opacity="0.9"/>
+          <ellipse cx="4" cy="-9" rx="7" ry="4" transform="rotate(-35 4 -9)" fill="#FFF4A6" opacity="0.75"/>
+          <ellipse cx="4" cy="9" rx="7" ry="4" transform="rotate(35 4 9)" fill="#FFF4A6" opacity="0.75"/>
+          <circle cx="13" cy="-4.2" r="1.8" fill="#071A26"/>
+          <circle cx="13" cy="4.2" r="1.8" fill="#071A26"/>
+        </g>
+        <g transform="translate(162,48) rotate(148) scale(0.76)">
+          <path d="M22 0 Q6 -11 -10 -5 Q-22 -2 -30 0 Q-22 2 -10 5 Q6 11 22 0 Z" fill="#7CE4FF"/>
+          <path d="M-28 0 Q-40 -12 -44 -8 Q-36 0 -44 8 Q-40 12 -28 0 Z" fill="#DDF9FF" opacity="0.9"/>
+        </g>
+      </svg>
+    `,
+  },
+  {
+    id: 'laser',
+    name: 'Neon Firefly',
+    category: 'active',
+    categoryLabel: 'Active Hunt',
+    tagline: 'Electric cyan-gold orb that pops into catchable sparks.',
+    catAppeal: 'Delivers the thrill of a laser chase—plus a concrete pop & chime payoff to avoid frustration.',
+    accent: '#C8FF3D',
+    previewSvg: `
+      <svg viewBox="0 0 240 135" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <rect width="240" height="135" fill="#0A0E17"/>
+        <path d="M36 96 Q78 88 92 56 T152 46" fill="none" stroke="#5CE1FF" stroke-width="5" stroke-linecap="round" stroke-opacity="0.35"/>
+        <path d="M74 78 Q92 56 152 46" fill="none" stroke="#FFE94A" stroke-width="2.6" stroke-linecap="round" stroke-opacity="0.8"/>
+        <circle cx="152" cy="46" r="24" fill="#FFE94A" opacity="0.22"/>
+        <circle cx="152" cy="46" r="14" fill="#5CE1FF" opacity="0.65"/>
+        <circle cx="152" cy="46" r="7" fill="#FFFFFF"/>
+        <circle cx="182" cy="78" r="5" fill="#FFE94A" opacity="0.85"/>
+        <circle cx="196" cy="64" r="3" fill="#C8FF3D" opacity="0.7"/>
+        <circle cx="170" cy="92" r="3.5" fill="#5CE1FF" opacity="0.75"/>
+      </svg>
+    `,
+  },
+  {
+    id: 'bugs',
+    name: 'Cricket Swarm',
+    category: 'active',
+    categoryLabel: 'Active Hunt',
+    tagline: 'Chartreuse beetles skittering in and out of rustling leaves.',
+    catAppeal: 'Erratic start-stop insect darts and rapid leg motion trigger instant feline ambush focus.',
+    accent: '#D4FF3D',
+    previewSvg: `
+      <svg viewBox="0 0 240 135" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <rect width="240" height="135" fill="#0C1812"/>
+        <path d="M22 104 Q56 64 98 92 Q58 118 22 104 Z" fill="#1B3526"/>
+        <path d="M168 38 Q194 12 226 30 Q204 62 168 38 Z" fill="#1B3526"/>
+        <g transform="translate(114,58) rotate(22)">
+          <path d="M-8 -8 L-16 -16 M0 -9 L0 -18 M8 -8 L16 -16 M-8 8 L-16 16 M0 9 L0 18 M8 8 L16 16" stroke="#D4FF3D" stroke-width="2" stroke-linecap="round"/>
+          <ellipse cx="0" cy="0" rx="14" ry="8.5" fill="#D4FF3D"/>
+          <circle cx="12" cy="0" r="5" fill="#F2FF9E"/>
+          <path d="M16 -2 L28 -10 M16 2 L28 10" stroke="#F2FF9E" stroke-width="1.3" fill="none"/>
+        </g>
+        <g transform="translate(168,88) rotate(-145) scale(0.85)">
+          <path d="M-8 -8 L-16 -16 M0 -9 L0 -18 M8 -8 L16 -16 M-8 8 L-16 16 M0 9 L0 18 M8 8 L16 16" stroke="#38B6FF" stroke-width="2" stroke-linecap="round"/>
+          <ellipse cx="0" cy="0" rx="14" ry="8.5" fill="#38B6FF"/>
+          <circle cx="12" cy="0" r="5" fill="#A6E4FF"/>
+        </g>
+      </svg>
+    `,
+  },
+  {
+    id: 'ribbon',
+    name: 'Feather Ribbon',
+    category: 'active',
+    categoryLabel: 'Active Hunt',
+    tagline: 'Flowing silk wand tipped with fluttering blue & gold feathers.',
+    catAppeal: 'Mimics the sweeping, teasing arc of a real feather wand—pausing just long enough to pounce.',
+    accent: '#2EB8FF',
+    previewSvg: `
+      <svg viewBox="0 0 240 135" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <rect width="240" height="135" fill="#11131B"/>
+        <path d="M14 96 C62 110, 74 28, 130 56 S176 92, 184 58" fill="none" stroke="#2EB8FF" stroke-width="9" stroke-linecap="round" stroke-opacity="0.9"/>
+        <path d="M14 96 C62 110, 74 28, 130 56 S176 92, 184 58" fill="none" stroke="#FFE14D" stroke-width="2.5" stroke-linecap="round" stroke-dasharray="10 8"/>
+        <g transform="translate(184,58)">
+          <ellipse cx="14" cy="-12" rx="16" ry="6" transform="rotate(-38 14 -12)" fill="#FFE44D"/>
+          <ellipse cx="18" cy="2" rx="17" ry="6" transform="rotate(6 18 2)" fill="#5CE1FF"/>
+          <ellipse cx="10" cy="14" rx="14" ry="5" transform="rotate(42 10 14)" fill="#FFFFFF"/>
+        </g>
+      </svg>
+    `,
+  },
+  {
+    id: 'butterfly',
+    name: 'Butterfly Meadow',
+    category: 'calm',
+    categoryLabel: 'Calm Sensory',
+    tagline: 'Flapping blue-morpho and lemon butterflies over dusk pollen.',
+    catAppeal: 'Softer figure-8 glides and gentle landings invite watching, head-tilting, and light paw bats.',
+    accent: '#47C6FF',
+    previewSvg: `
+      <svg viewBox="0 0 240 135" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <rect width="240" height="135" fill="#0C1628"/>
+        <circle cx="48" cy="96" r="2.2" fill="#FFEE63" opacity="0.5"/>
+        <circle cx="192" cy="40" r="3" fill="#47C6FF" opacity="0.4"/>
+        <circle cx="164" cy="108" r="2.5" fill="#FFFFFF" opacity="0.35"/>
+        <g transform="translate(96,62) rotate(-18)">
+          <ellipse cx="-12" cy="-8" rx="16" ry="11" transform="rotate(-24 -12 -8)" fill="#47C6FF"/>
+          <ellipse cx="12" cy="-8" rx="16" ry="11" transform="rotate(24 12 -8)" fill="#47C6FF"/>
+          <ellipse cx="-9" cy="9" rx="11" ry="8" transform="rotate(20 -9 9)" fill="#AEEBFF"/>
+          <ellipse cx="9" cy="9" rx="11" ry="8" transform="rotate(-20 9 9)" fill="#AEEBFF"/>
+          <ellipse cx="0" cy="2" rx="3.2" ry="13" fill="#FFFFFF"/>
+        </g>
+        <g transform="translate(166,76) rotate(22) scale(0.76)">
+          <ellipse cx="-12" cy="-8" rx="16" ry="11" transform="rotate(-24 -12 -8)" fill="#FFEE63"/>
+          <ellipse cx="12" cy="-8" rx="16" ry="11" transform="rotate(24 12 -8)" fill="#FFEE63"/>
+          <ellipse cx="-9" cy="9" rx="11" ry="8" transform="rotate(20 -9 9)" fill="#FFF8B8"/>
+          <ellipse cx="9" cy="9" rx="11" ry="8" transform="rotate(-20 9 9)" fill="#FFF8B8"/>
+          <ellipse cx="0" cy="2" rx="3.2" ry="13" fill="#FFFFFF"/>
+        </g>
+      </svg>
+    `,
+  },
+  {
+    id: 'peekaboo',
+    name: 'Peek-a-Boo Burrows',
+    category: 'calm',
+    categoryLabel: 'Calm Sensory',
+    tagline: 'Playful eyes, ears, and twitching tails popping from cozy holes.',
+    catAppeal: 'Taps directly into cats’ love of watching prey partially hidden and about to emerge.',
+    accent: '#FFE44D',
+    previewSvg: `
+      <svg viewBox="0 0 240 135" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <rect width="240" height="135" fill="#10151D"/>
+        <ellipse cx="64" cy="48" rx="28" ry="15" fill="#06080C" stroke="#222C3A" stroke-width="2"/>
+        <ellipse cx="176" cy="48" rx="28" ry="15" fill="#06080C" stroke="#222C3A" stroke-width="2"/>
+        <ellipse cx="120" cy="94" rx="32" ry="17" fill="#06080C" stroke="#222C3A" stroke-width="2"/>
+        <g transform="translate(64,46)">
+          <circle cx="-11" cy="-14" r="7" fill="#2EB8FF"/>
+          <circle cx="11" cy="-14" r="7" fill="#2EB8FF"/>
+          <ellipse cx="0" cy="-4" rx="14" ry="11" fill="#FFE44D"/>
+          <circle cx="-5" cy="-6" r="2.2" fill="#0B1017"/>
+          <circle cx="5" cy="-6" r="2.2" fill="#0B1017"/>
+        </g>
+        <path d="M122 94 Q138 72 128 58" fill="none" stroke="#5CE1FF" stroke-width="6" stroke-linecap="round"/>
+      </svg>
+    `,
+  },
+];
+
+export const GAME_MAP = Object.fromEntries(GAMES.map((g) => [g.id, g]));
+
+export const DEFAULT_SETTINGS = {
+  players: 2, // 1 or 2 cats on one screen
+  shuffleMinutes: 2, // 0 = off, else 1, 2, 3, 5
+  soundMode: 'full', // 'off' | 'gentle' | 'full'
+  volume: 0.7, // 0..1
+  speed: 'natural', // 'chill' | 'natural' | 'zoomies'
+  windDownMinutes: 10, // 0 = off, else 5, 10, 15
+  haptics: true,
+  enabledGames: GAMES.map((g) => g.id),
+};

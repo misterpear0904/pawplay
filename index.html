@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#1B76D1" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="description" content="PawPlay — Science-backed interactive cat games designed for feline vision, hearing, and natural hunting play on Android tablets and phones." />
+  <title>PawPlay — Interactive Cat Games</title>
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="icon" type="image/svg+xml" href="./icons/icon.svg" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png" />
+  <link rel="apple-touch-icon" href="./icons/icon-192.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,650&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <!-- Human Setup Home View -->
+  <div id="setup-view" class="setup-view">
+    <header class="site-header">
+      <div class="brand">
+        <img src="./icons/icon.svg" alt="" class="brand-mark" width="38" height="38" />
+        <div class="brand-text">
+          <span class="brand-name">PawPlay</span>
+          <span class="brand-sub">Tablet enrichment for curious cats</span>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <button type="button" id="btn-install" class="btn btn-secondary btn-sm" hidden>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 3v12m0 0-4-4m4 4 4-4M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/>
+          </svg>
+          <span>Install App</span>
+        </button>
+        <button type="button" id="btn-call-cats-home" class="btn btn-secondary btn-sm">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+            <path d="M15.54 8.46a5 5 0 0 1 0 7.07"/>
+            <path d="M19.07 4.93a10 10 0 0 1 0 14.14"/>
+          </svg>
+          <span>Call Cats</span>
+        </button>
+        <button type="button" id="btn-open-guide" class="btn btn-ghost btn-sm">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="10"/>
+            <path d="M12 16v-4"/>
+            <path d="M12 8h.01"/>
+          </svg>
+          <span>Science &amp; Android Guide</span>
+        </button>
+      </div>
+    </header>
+
+    <main class="main-container">
+      <!-- Hero -->
+      <section class="hero">
+        <div class="hero-copy">
+          <h1>Seven science-backed games built for cat eyes, ears, and paws.</h1>
+          <p class="hero-lead">
+            Tuned to feline blue-yellow vision, stalk-freeze-dart prey movement, and high-frequency sound cues—with auto-shuffle, two-cat multi-touch, and a calm wind-down so every hunt feels rewarding.
+          </p>
+          <div class="hero-cta-row">
+            <button type="button" id="btn-start-shuffle" class="btn btn-primary btn-lg">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <path d="M8 5v14l11-7z"/>
+              </svg>
+              <span>Start Shuffle Play</span>
+            </button>
+            <span class="hero-hint" id="hero-pool-summary">7 games in shuffle · 2 Cats · 2m rotate</span>
+          </div>
+        </div>
+
+        <aside class="hero-stats" aria-label="Play statistics">
+          <div class="stat-item">
+            <span class="stat-label">Today's catches</span>
+            <strong class="stat-value" id="stat-today">0</strong>
+          </div>
+          <div class="stat-divider"></div>
+          <div class="stat-item">
+            <span class="stat-label">Favorite game</span>
+            <strong class="stat-value stat-value-sm" id="stat-favorite">Not played yet</strong>
+          </div>
+          <div class="stat-divider"></div>
+          <div class="stat-item">
+            <span class="stat-label">All-time catches</span>
+            <strong class="stat-value stat-value-sm" id="stat-total">0</strong>
+          </div>
+        </aside>
+      </section>
+
+      <!-- Game Deck -->
+      <section class="section" aria-labelledby="deck-heading">
+        <div class="section-header">
+          <div>
+            <h2 id="deck-heading">Game Deck</h2>
+            <p class="section-sub">Toggle which games join your shuffle pool, or tap Play Now to jump straight in.</p>
+          </div>
+          <div class="preset-group" role="group" aria-label="Shuffle pool presets">
+            <button type="button" class="chip" data-preset="all" id="preset-all">All 7 Games</button>
+            <button type="button" class="chip" data-preset="active" id="preset-active">Active Hunt</button>
+            <button type="button" class="chip" data-preset="calm" id="preset-calm">Calm Sensory</button>
+          </div>
+        </div>
+
+        <div id="game-grid" class="game-grid"></div>
+      </section>
+
+      <!-- Play Controls -->
+      <section class="section controls-section" aria-labelledby="controls-heading">
+        <div class="section-header">
+          <div>
+            <h2 id="controls-heading">Play Controls</h2>
+            <p class="section-sub">Changes save automatically on this device and apply the moment play starts.</p>
+          </div>
+          <button type="button" id="btn-reset-stats" class="btn btn-text">Reset catch history</button>
+        </div>
+
+        <div class="controls-grid">
+          <div class="control-card">
+            <span class="control-label">Cats on screen</span>
+            <p class="control-help">Two-cat mode spreads prey across opposite zones for side-by-side play.</p>
+            <div class="segmented" data-setting="players">
+              <button type="button" class="seg-btn" data-value="1" id="ctrl-players-1">1 Cat</button>
+              <button type="button" class="seg-btn" data-value="2" id="ctrl-players-2">2 Cats</button>
+            </div>
+          </div>
+
+          <div class="control-card">
+            <span class="control-label">Shuffle rotation</span>
+            <p class="control-help">Smoothly fades to another game in your pool to prevent boredom.</p>
+            <div class="segmented" data-setting="shuffleMinutes">
+              <button type="button" class="seg-btn" data-value="0" id="ctrl-shuffle-0">Off</button>
+              <button type="button" class="seg-btn" data-value="1" id="ctrl-shuffle-1">1m</button>
+              <button type="button" class="seg-btn" data-value="2" id="ctrl-shuffle-2">2m</button>
+              <button type="button" class="seg-btn" data-value="3" id="ctrl-shuffle-3">3m</button>
+              <button type="button" class="seg-btn" data-value="5" id="ctrl-shuffle-5">5m</button>
+            </div>
+          </div>
+
+          <div class="control-card">
+            <span class="control-label">Prey speed</span>
+            <p class="control-help">Adjust pacing for relaxed seniors or energetic kittens.</p>
+            <div class="segmented" data-setting="speed">
+              <button type="button" class="seg-btn" data-value="chill" id="ctrl-speed-chill">Chill</button>
+              <button type="button" class="seg-btn" data-value="natural" id="ctrl-speed-natural">Natural</button>
+              <button type="button" class="seg-btn" data-value="zoomies" id="ctrl-speed-zoomies">Zoomies</button>
+            </div>
+          </div>
+
+          <div class="control-card">
+            <span class="control-label">Wind-down timer</span>
+            <p class="control-help">Slows prey during the final minute and prompts a real treat reward.</p>
+            <div class="segmented" data-setting="windDownMinutes">
+              <button type="button" class="seg-btn" data-value="0" id="ctrl-wind-0">Off</button>
+              <button type="button" class="seg-btn" data-value="5" id="ctrl-wind-5">5m</button>
+              <button type="button" class="seg-btn" data-value="10" id="ctrl-wind-10">10m</button>
+              <button type="button" class="seg-btn" data-value="15" id="ctrl-wind-15">15m</button>
+            </div>
+          </div>
+
+          <div class="control-card control-card-wide">
+            <div class="sound-head">
+              <div>
+                <span class="control-label">Sound mode</span>
+                <p class="control-help">Synthesized squeaks, chirps, rustles, water plops, and reward chimes.</p>
+              </div>
+              <div class="haptic-toggle-wrap">
+                <label class="switch-label" for="ctrl-haptics">
+                  <span>Paw buzz</span>
+                  <input type="checkbox" id="ctrl-haptics" class="toggle-input" />
+                  <span class="toggle-track" aria-hidden="true"></span>
+                </label>
+              </div>
+            </div>
+            <div class="sound-row">
+              <div class="segmented" data-setting="soundMode">
+                <button type="button" class="seg-btn" data-value="full" id="ctrl-sound-full">Full Prey</button>
+                <button type="button" class="seg-btn" data-value="gentle" id="ctrl-sound-gentle">Gentle</button>
+                <button type="button" class="seg-btn" data-value="off" id="ctrl-sound-off">Muted</button>
+              </div>
+              <label class="volume-control" for="ctrl-volume">
+                <span class="sr-only">Volume</span>
+                <input type="range" id="ctrl-volume" min="0" max="100" value="70" />
+                <span id="ctrl-volume-val">70%</span>
+              </label>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <footer class="site-footer">
+        <p>Tip for Android tablets: hold the top-left <strong>Hold 2s</strong> pill during play to open the human menu. Always finish long sessions with a physical toy or treat.</p>
+      </footer>
+    </main>
+  </div>
+
+  <!-- Fullscreen Cat Play Stage -->
+  <div id="play-view" class="play-view" hidden>
+    <canvas id="game-canvas" aria-label="Interactive cat game canvas"></canvas>
+
+    <!-- Cat-Proof Human Hold Pill -->
+    <button type="button" id="human-lock-btn" class="human-lock-btn" aria-label="Hold for 2 seconds to open human menu">
+      <svg class="hold-ring" width="22" height="22" viewBox="0 0 24 24" aria-hidden="true">
+        <circle cx="12" cy="12" r="9.5" fill="none" stroke="rgba(255,255,255,0.22)" stroke-width="2.2" />
+        <circle id="hold-ring-progress" cx="12" cy="12" r="9.5" fill="none" stroke="#FFE44D" stroke-width="2.4" stroke-linecap="round" stroke-dasharray="59.69" stroke-dashoffset="59.69" transform="rotate(-90 12 12)" />
+      </svg>
+      <span>Hold 2s</span>
+    </button>
+
+    <!-- In-Game Human Drawer -->
+    <div id="human-drawer" class="human-drawer" hidden role="dialog" aria-modal="true" aria-labelledby="drawer-title">
+      <div class="drawer-panel">
+        <div class="drawer-header">
+          <div>
+            <p class="drawer-eyebrow">Game paused · Human controls</p>
+            <h2 id="drawer-title">Mouse Scurry</h2>
+          </div>
+          <div class="drawer-meta">
+            <span id="drawer-shuffle-timer">Next shuffle: 2:00</span>
+            <span id="drawer-session-catches">0 catches</span>
+          </div>
+        </div>
+
+        <div class="drawer-quick-row">
+          <button type="button" id="drawer-resume" class="btn btn-primary">Resume Fullscreen</button>
+          <button type="button" id="drawer-next-game" class="btn btn-secondary">Next Game</button>
+          <button type="button" id="drawer-call-cats" class="btn btn-secondary">Call Cats</button>
+        </div>
+
+        <div class="drawer-games-label">Switch game</div>
+        <div id="drawer-game-list" class="drawer-game-list"></div>
+
+        <div class="drawer-controls">
+          <div class="drawer-ctrl">
+            <span>Cats</span>
+            <div class="segmented segmented-dark" data-setting="players">
+              <button type="button" class="seg-btn" data-value="1">1</button>
+              <button type="button" class="seg-btn" data-value="2">2</button>
+            </div>
+          </div>
+          <div class="drawer-ctrl">
+            <span>Speed</span>
+            <div class="segmented segmented-dark" data-setting="speed">
+              <button type="button" class="seg-btn" data-value="chill">Chill</button>
+              <button type="button" class="seg-btn" data-value="natural">Natural</button>
+              <button type="button" class="seg-btn" data-value="zoomies">Zoomies</button>
+            </div>
+          </div>
+          <div class="drawer-ctrl">
+            <span>Sound</span>
+            <div class="segmented segmented-dark" data-setting="soundMode">
+              <button type="button" class="seg-btn" data-value="full">Full</button>
+              <button type="button" class="seg-btn" data-value="gentle">Gentle</button>
+              <button type="button" class="seg-btn" data-value="off">Mute</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="drawer-footer">
+          <button type="button" id="drawer-wind-down" class="btn btn-ghost-dark">Trigger Wind-Down</button>
+          <button type="button" id="drawer-exit" class="btn btn-ghost-dark">Back to Setup</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Wind-Down Treat Reminder Overlay -->
+    <div id="winddown-overlay" class="winddown-overlay" hidden role="dialog" aria-modal="true" aria-labelledby="winddown-title">
+      <div class="winddown-card">
+        <div class="winddown-icon" aria-hidden="true">
+          <svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="#FFE44D" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>
+          </svg>
+        </div>
+        <h2 id="winddown-title">Hunt Complete — Toss a Treat!</h2>
+        <p class="winddown-copy">
+          Your cats finished <strong id="winddown-catches">0 catches</strong> in this session.
+          Complete the natural <em>hunt → capture → eat</em> cycle by tossing a small treat, kibble, or plush kicker toy now.
+        </p>
+        <div class="winddown-actions">
+          <button type="button" id="btn-winddown-restart" class="btn btn-primary">New Shuffle Session</button>
+          <button type="button" id="btn-winddown-home" class="btn btn-ghost-dark">Back to Setup</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Science & Android Tablet Setup Guide Modal -->
+  <div id="guide-modal" class="modal-backdrop" hidden role="dialog" aria-modal="true" aria-labelledby="guide-title">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div>
+          <p class="modal-eyebrow">Built around feline behavior</p>
+          <h2 id="guide-title">Play Science &amp; Android Tablet Guide</h2>
+        </div>
+        <button type="button" id="btn-close-guide" class="icon-close" aria-label="Close guide">&times;</button>
+      </div>
+
+      <div class="modal-body">
+        <section class="guide-block">
+          <h3>Why cats actually lock onto PawPlay</h3>
+          <ul class="guide-list">
+            <li><strong>Blue &amp; yellow cat vision:</strong> Cats see blues, cyans, and yellow-greens most vividly (red looks muted). Every prey target uses high-contrast cat-visible hues over matte dark backgrounds.</li>
+            <li><strong>Real prey pacing:</strong> Constant-speed shapes get ignored quickly. Every game alternates freezes with micro-twitches, sudden darts, edge peeks, and startled near-miss flees.</li>
+            <li><strong>Rewarding captures:</strong> Uncatchable lights can cause compulsive frustration ("Laser Pointer Syndrome"). Here, generous paw hitboxes, swipe-to-catch detection, spark bursts, and the wind-down treat reminder close the hunt loop.</li>
+            <li><strong>High-frequency prey audio:</strong> Cats hear up to 64 kHz and zero in on soft mouse squeaks, dry-leaf rustles, water plops, and crisp bird/cricket chirps.</li>
+          </ul>
+        </section>
+
+        <section class="guide-block">
+          <h3>Best setup on Android tablets &amp; phones (Chrome)</h3>
+          <ol class="guide-steps">
+            <li><strong>Install as a fullscreen app:</strong> Tap <em>Install App</em> at the top (or Chrome menu ⋮ → <em>Add to Home screen</em>) so PawPlay launches with no browser bar.</li>
+            <li><strong>Turn on App Pinning (prevents paw exits):</strong> Open Android <em>Settings → Security &amp; privacy → More security → App pinning</em> and toggle it on. Open PawPlay, view Recents, tap PawPlay’s icon, and choose <em>Pin</em>. (Unpin by holding Back + Recents.)</li>
+            <li><strong>Protect your screen &amp; set brightness:</strong> Use a tempered glass screen protector, dim harsh ceiling reflections, and place the tablet flat on a non-slip mat or rug. Keep sessions to 5–10 minutes followed by a real treat or toy.</li>
+          </ol>
+        </section>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>

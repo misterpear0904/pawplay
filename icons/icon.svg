@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128">
+  <defs>
+    <radialGradient id="bgGlow" cx="50%" cy="52%" r="48%">
+      <stop offset="0%" stop-color="#2EB8FF" stop-opacity="0.22"/>
+      <stop offset="100%" stop-color="#0D1520" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="firefly" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="35%" stop-color="#EEFF82"/>
+      <stop offset="70%" stop-color="#C8FF3D" stop-opacity="0.45"/>
+      <stop offset="100%" stop-color="#C8FF3D" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect x="4" y="4" width="120" height="120" rx="28" fill="#111D2D" stroke="#2EB8FF" stroke-opacity="0.32" stroke-width="2"/>
+  <circle cx="64" cy="66" r="50" fill="url(#bgGlow)"/>
+  <!-- Main pad -->
+  <g fill="#FFE047">
+    <ellipse cx="64" cy="76" rx="21" ry="16"/>
+    <ellipse cx="51" cy="82" rx="11.5" ry="10" transform="rotate(-15 51 82)"/>
+    <ellipse cx="77" cy="82" rx="11.5" ry="10" transform="rotate(15 77 82)"/>
+    <ellipse cx="64" cy="70.5" rx="14.5" ry="10"/>
+  </g>
+  <ellipse cx="60" cy="69" rx="10" ry="5" transform="rotate(-10 60 69)" fill="#FFF5A8" opacity="0.8"/>
+  <!-- Toes -->
+  <g fill="#2EB8FF">
+    <ellipse cx="36.5" cy="58" rx="8.5" ry="11" transform="rotate(-28 36.5 58)"/>
+    <ellipse cx="53" cy="44" rx="9" ry="12.2" transform="rotate(-10 53 44)"/>
+    <ellipse cx="75" cy="44" rx="9" ry="12.2" transform="rotate(10 75 44)"/>
+    <ellipse cx="91.5" cy="58" rx="8.5" ry="11" transform="rotate(28 91.5 58)"/>
+  </g>
+  <g fill="#9EE7FF" opacity="0.72">
+    <ellipse cx="35" cy="54.5" rx="4" ry="4.5" transform="rotate(-28 35 54.5)"/>
+    <ellipse cx="51.5" cy="40.5" rx="4.2" ry="5" transform="rotate(-10 51.5 40.5)"/>
+    <ellipse cx="73.5" cy="40.5" rx="4.2" ry="5" transform="rotate(10 73.5 40.5)"/>
+    <ellipse cx="90" cy="54.5" rx="4" ry="4.5" transform="rotate(28 90 54.5)"/>
+  </g>
+  <!-- Firefly -->
+  <circle cx="99" cy="34" r="14" fill="url(#firefly)"/>
+  <circle cx="99" cy="34" r="4.5" fill="#EEFF82"/>
+  <circle cx="99" cy="34" r="2.2" fill="#FFFFFF"/>
+</svg>
