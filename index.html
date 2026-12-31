@@ -7,7 +7,7 @@
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="description" content="PawPlay — Science-backed interactive cat games designed for feline vision, hearing, and natural hunting play on Android tablets and phones." />
+  <meta name="description" content="PawPlay — Science-backed interactive cat games, anti-boredom realism modes, front-camera hover reactivity, tissue-paper hybrid play, custom soundboard, and phone-as-remote puppet mode." />
   <title>PawPlay — Interactive Cat Games</title>
   <link rel="manifest" href="./manifest.webmanifest" />
   <link rel="icon" type="image/svg+xml" href="./icons/icon.svg" />
@@ -37,6 +37,13 @@
           </svg>
           <span>Install App</span>
         </button>
+        <button type="button" id="btn-open-remote-top" class="btn btn-secondary btn-sm">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="7" y="2" width="10" height="20" rx="2"/>
+            <line x1="12" y1="18" x2="12.01" y2="18"/>
+          </svg>
+          <span>Phone Remote</span>
+        </button>
         <button type="button" id="btn-call-cats-home" class="btn btn-secondary btn-sm">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
@@ -51,7 +58,7 @@
             <path d="M12 16v-4"/>
             <path d="M12 8h.01"/>
           </svg>
-          <span>Science &amp; Android Guide</span>
+          <span>Setup &amp; Anti-Boredom Guide</span>
         </button>
       </div>
     </header>
@@ -60,9 +67,9 @@
       <!-- Hero -->
       <section class="hero">
         <div class="hero-copy">
-          <h1>Eleven science-backed games built for cat eyes, ears, and paws.</h1>
+          <h1>Sixteen games &amp; anti-boredom modes built for cat instincts.</h1>
           <p class="hero-lead">
-            Tuned to feline blue-yellow vision, wiggly prey physics, and high-frequency sound cues—with forgiving nose &amp; paw tap reactions, auto-shuffle, two-cat multi-touch, and continuous or timed play.
+            Now featuring high-contrast bright-surface realism, edge-escaping strings, physical tissue-paper play, vertical Cat TV, front-camera hover reactivity, custom recorded cat sounds, and human puppet control.
           </p>
           <div class="hero-cta-row">
             <button type="button" id="btn-start-shuffle" class="btn btn-primary btn-lg">
@@ -71,8 +78,11 @@
               </svg>
               <span>Start Shuffle Play</span>
             </button>
-            <span class="hero-hint" id="hero-pool-summary">11 games in shuffle · 2 Cats · 2m rotate · 10m + cooldown</span>
+            <button type="button" id="btn-try-antiboredom" class="btn btn-secondary btn-lg">
+              <span>Try New Anti-Boredom Mix</span>
+            </button>
           </div>
+          <p class="hero-hint hero-hint-block" id="hero-pool-summary">16 games in shuffle · 2 Cats · 2m rotate · 10m + cooldown</p>
         </div>
 
         <aside class="hero-stats" aria-label="Play statistics">
@@ -98,10 +108,11 @@
         <div class="section-header">
           <div>
             <h2 id="deck-heading">Game Deck</h2>
-            <p class="section-sub">Toggle which games join your shuffle pool, or tap Play Now to jump straight in.</p>
+            <p class="section-sub">Toggle which games join your shuffle pool, or tap Play Now. The first 5 are brand-new Anti-Boredom modes.</p>
           </div>
           <div class="preset-group" role="group" aria-label="Shuffle pool presets">
-            <button type="button" class="chip" data-preset="all" id="preset-all">All 11 Games</button>
+            <button type="button" class="chip" data-preset="all" id="preset-all">All 16 Games</button>
+            <button type="button" class="chip" data-preset="novelty" id="preset-novelty">Anti-Boredom (New 5)</button>
             <button type="button" class="chip" data-preset="worms" id="preset-worms">Worms &amp; Wrigglers</button>
             <button type="button" class="chip" data-preset="active" id="preset-active">Active Hunt</button>
             <button type="button" class="chip" data-preset="calm" id="preset-calm">Calm Sensory</button>
@@ -111,11 +122,200 @@
         <div id="game-grid" class="game-grid"></div>
       </section>
 
-      <!-- Play Controls -->
+      <!-- Anti-Boredom Interactive Lab -->
+      <section class="section lab-section" aria-labelledby="lab-heading">
+        <div class="section-header">
+          <div>
+            <h2 id="lab-heading">Anti-Boredom Modes &amp; Interactive Sensors</h2>
+            <p class="section-sub">Customize the new visual styles, front-camera hover reactivity, tissue-paper sensors, puppet controls, and custom cat sounds.</p>
+          </div>
+        </div>
+
+        <div class="controls-grid">
+          <!-- 1. Anti-Boredom Visual & Surface Options -->
+          <div class="control-card control-card-wide">
+            <div class="card-head-row">
+              <div>
+                <span class="control-label">Anti-Boredom Visual Styles (Fly, String &amp; Window)</span>
+                <p class="control-help">Switch away from glowing dark cartoons to bright matte surfaces, dark silhouettes, or vertical sky views.</p>
+              </div>
+            </div>
+
+            <div class="sub-options-grid">
+              <div class="sub-option">
+                <span class="sub-label">Housefly surface</span>
+                <div class="segmented" data-setting="flySurface">
+                  <button type="button" class="seg-btn" data-value="white">Crisp White</button>
+                  <button type="button" class="seg-btn" data-value="parchment">Parchment</button>
+                  <button type="button" class="seg-btn" data-value="slate">Cool Slate</button>
+                </div>
+              </div>
+
+              <div class="sub-option">
+                <span class="sub-label">Housefly target</span>
+                <div class="segmented" data-setting="flyPrey">
+                  <button type="button" class="seg-btn" data-value="housefly">Housefly</button>
+                  <button type="button" class="seg-btn" data-value="ant">Tiny Ant</button>
+                  <button type="button" class="seg-btn" data-value="dot">Black Dot</button>
+                </div>
+              </div>
+
+              <div class="sub-option">
+                <span class="sub-label">Escaping String look</span>
+                <div class="inline-seg-pair">
+                  <div class="segmented" data-setting="stringSurface">
+                    <button type="button" class="seg-btn" data-value="light">Light Floor</button>
+                    <button type="button" class="seg-btn" data-value="dark">Dark Matte</button>
+                  </div>
+                  <div class="segmented" data-setting="stringStyle">
+                    <button type="button" class="seg-btn" data-value="shoelace">Shoelace</button>
+                    <button type="button" class="seg-btn" data-value="yarn">Yarn</button>
+                  </div>
+                </div>
+              </div>
+
+              <div class="sub-option">
+                <span class="sub-label">Window Sill sky</span>
+                <div class="segmented" data-setting="windowTime">
+                  <button type="button" class="seg-btn" data-value="day">Bright Day</button>
+                  <button type="button" class="seg-btn" data-value="dusk">Twilight</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="howto-box">
+              <strong>How to use:</strong> Try <em>Housefly on White + Black Dot</em> flat on the floor for cats that attack laptop cursors, <em>Escaping String</em> with clear floor space around the tablet edges, or prop the tablet upright against a wall/couch for <em>Window Sill (Cat TV)</em>.
+            </div>
+          </div>
+
+          <!-- 2. Front-Camera Hover & Stalk / AR Mirror -->
+          <div class="control-card">
+            <span class="control-label">Front-Camera Hover &amp; AR Mirror</span>
+            <p class="control-help">100% private on-device motion detection (no video is ever saved or sent). Works across all 16 games!</p>
+            <div class="segmented" data-setting="cameraMode">
+              <button type="button" class="seg-btn" data-value="off">Off</button>
+              <button type="button" class="seg-btn" data-value="hover">Hover Flinch</button>
+              <button type="button" class="seg-btn" data-value="redlight">Red Light</button>
+              <button type="button" class="seg-btn" data-value="mirror">AR Mirror</button>
+            </div>
+            <div class="sub-option">
+              <span class="sub-label">Camera motion sensitivity</span>
+              <div class="segmented" data-setting="cameraSensitivity">
+                <button type="button" class="seg-btn" data-value="low">Low</button>
+                <button type="button" class="seg-btn" data-value="medium">Medium</button>
+                <button type="button" class="seg-btn" data-value="high">High</button>
+              </div>
+            </div>
+            <p class="status-inline" id="camera-status-msg" hidden></p>
+            <div class="howto-box">
+              <strong>Setup:</strong> Keep the tablet's selfie camera uncovered in a lit room.
+              <strong>Hover Flinch</strong> spooks prey when a paw hovers above glass;
+              <strong>Red Light</strong> freezes prey dead still whenever your cat moves;
+              <strong>AR Mirror</strong> puts prey on top of your cat's live reflection.
+            </div>
+          </div>
+
+          <!-- 3. Under Tissue Paper Physical-Hybrid Sensors -->
+          <div class="control-card">
+            <span class="control-label">Under Tissue Paper Sensors</span>
+            <p class="control-help">Because paper or fabric dampens touchscreens, enable sound &amp; vibration sensors so pounces still trigger reactions.</p>
+            <div class="toggle-stack">
+              <label class="switch-label" for="ctrl-tissue-mic">
+                <input type="checkbox" id="ctrl-tissue-mic" class="toggle-input" />
+                <span class="toggle-track" aria-hidden="true"></span>
+                <span>Microphone crinkle &amp; paw-thump sensor</span>
+              </label>
+              <label class="switch-label" for="ctrl-tissue-accel">
+                <input type="checkbox" id="ctrl-tissue-accel" class="toggle-input" />
+                <span class="toggle-track" aria-hidden="true"></span>
+                <span>Accelerometer pounce vibration sensor</span>
+              </label>
+              <label class="switch-label" for="ctrl-tissue-buzz">
+                <input type="checkbox" id="ctrl-tissue-buzz" class="toggle-input" />
+                <span class="toggle-track" aria-hidden="true"></span>
+                <span>Insect-like haptic buzz lures</span>
+              </label>
+            </div>
+            <div class="sub-option">
+              <span class="sub-label">Crinkle / thump sensitivity</span>
+              <div class="segmented" data-setting="tissueSensitivity">
+                <button type="button" class="seg-btn" data-value="low">Low</button>
+                <button type="button" class="seg-btn" data-value="medium">Medium</button>
+                <button type="button" class="seg-btn" data-value="high">High</button>
+              </div>
+            </div>
+            <div class="howto-box">
+              <strong>Setup:</strong> Turn tablet brightness to <strong>100%</strong>, lay <strong>1 sheet of tissue paper, parchment paper, or a thin pillowcase</strong> flat over the screen, and launch <em>Under Tissue Paper</em>. Allow mic access if prompted so paper crinkles make the glowing prey dart and buzz!
+            </div>
+          </div>
+
+          <!-- 4. Human Puppet Mode -->
+          <div class="control-card control-card-wide">
+            <div class="card-head-row">
+              <div>
+                <span class="control-label">Human "Puppet Mode" (Wand-Toy Control)</span>
+                <p class="control-help">Pilot the prey yourself—freeze the instant your cat does the butt-wiggle, twitch slowly, dart away, or hide off-screen.</p>
+              </div>
+              <span class="pill-badge" id="puppet-link-badge">Not paired</span>
+            </div>
+
+            <div class="puppet-controls-row">
+              <div class="segmented" data-setting="puppetMode">
+                <button type="button" class="seg-btn" data-value="off">Off (Auto AI)</button>
+                <button type="button" class="seg-btn" data-value="trackpad">Stealth Corner Pad</button>
+                <button type="button" class="seg-btn" data-value="remote">Phone Remote (2 Devices)</button>
+              </div>
+              <div class="puppet-action-btns">
+                <button type="button" id="btn-pair-remote" class="btn btn-secondary btn-sm">Pair Phone Remote (Tablet)</button>
+                <button type="button" id="btn-open-remote-card" class="btn btn-ghost btn-sm">Use This Device as Remote →</button>
+              </div>
+            </div>
+
+            <div class="howto-box">
+              <strong>Two ways to play:</strong>
+              <strong>1) Stealth Corner Pad (1 device):</strong> Adds a tiny dim thumb-pad in the bottom-right corner during play—drag to steer, lift to freeze, tap <em>Dart/Hide/Call</em>.
+              <strong>2) Phone Remote (2 devices, serverless):</strong> Tap <em>Pair Phone Remote</em> on your tablet, open PawPlay → <em>Phone Remote</em> on your phone, and swap the short pairing code once to steer live from the couch!
+            </div>
+          </div>
+
+          <!-- 5. Custom "Kryptonite" Soundboard & Stereo Audio -->
+          <div class="control-card control-card-wide">
+            <div class="sound-head">
+              <div>
+                <span class="control-label">Custom "Kryptonite" Cat Soundboard &amp; Stereo Panning</span>
+                <p class="control-help">Record up to 4 real sounds your cats already run for (treat bags, kibble, wrappers, your voice). Saved offline on this device.</p>
+              </div>
+              <label class="switch-label" for="ctrl-stereo">
+                <span>Left/Right Stereo Pan</span>
+                <input type="checkbox" id="ctrl-stereo" class="toggle-input" />
+                <span class="toggle-track" aria-hidden="true"></span>
+              </label>
+            </div>
+
+            <div class="sub-option">
+              <span class="sub-label">Audio source during games &amp; Call Cats</span>
+              <div class="segmented" data-setting="soundSource">
+                <button type="button" class="seg-btn" data-value="synth">Synthesized Only</button>
+                <button type="button" class="seg-btn" data-value="mix">Mix (Custom + Synth)</button>
+                <button type="button" class="seg-btn" data-value="custom">Custom Clips Only</button>
+              </div>
+            </div>
+
+            <div id="soundboard-grid" class="soundboard-grid"></div>
+            <p class="status-inline" id="soundboard-status" hidden></p>
+
+            <div class="howto-box">
+              <strong>How to use:</strong> Tap <strong>Record</strong> on any slot and hold your treat bag, kibble bowl, or crinkle wrapper near the tablet mic for 1–4 seconds (tap <strong>Stop</strong> early anytime). With <strong>Left/Right Stereo Pan</strong> on, sounds play from whichever speaker matches the prey's side of the tablet!
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Standard Play Controls -->
       <section class="section controls-section" aria-labelledby="controls-heading">
         <div class="section-header">
           <div>
-            <h2 id="controls-heading">Play Controls</h2>
+            <h2 id="controls-heading">General Play Controls</h2>
             <p class="section-sub">Changes save automatically on this device and apply the moment play starts.</p>
           </div>
           <button type="button" id="btn-reset-stats" class="btn btn-text">Reset catch history</button>
@@ -192,8 +392,8 @@
           <div class="control-card control-card-wide">
             <div class="sound-head">
               <div>
-                <span class="control-label">Sound mode</span>
-                <p class="control-help">Synthesized squeaks, chirps, rustles, water plops, and reward chimes.</p>
+                <span class="control-label">Sound level &amp; haptics</span>
+                <p class="control-help">Control overall audio intensity and vibration feedback on catches.</p>
               </div>
               <div class="haptic-toggle-wrap">
                 <label class="switch-label" for="ctrl-haptics">
@@ -220,7 +420,7 @@
       </section>
 
       <footer class="site-footer">
-        <p>Tip for Android tablets: hold the top-left <strong>Hold 2s</strong> pill during play to open the human menu. Always finish long sessions with a physical toy or treat.</p>
+        <p>Tip: Hold the top-left <strong>Hold 2s</strong> pill during play to open the human menu. Always finish sessions with a real treat or kicker toy.</p>
       </footer>
     </main>
   </div>
@@ -238,17 +438,35 @@
       <span>Hold 2s</span>
     </button>
 
+    <!-- Subtle Active Hardware Status Badge -->
+    <div id="stage-status-pill" class="stage-status-pill" hidden></div>
+
+    <!-- Stealth Corner Human Trackpad (shown when puppetMode === 'trackpad') -->
+    <div id="stealth-trackpad" class="stealth-trackpad" hidden>
+      <div id="stealth-pad-area" class="stealth-pad-area" aria-label="Stealth human puppet trackpad">
+        <span class="stealth-pad-label">Drag to pilot · Lift to freeze</span>
+        <div id="stealth-pad-dot" class="stealth-pad-dot"></div>
+      </div>
+      <div class="stealth-pad-actions">
+        <button type="button" class="stealth-btn" data-puppet-act="twitch">Twitch</button>
+        <button type="button" class="stealth-btn" data-puppet-act="dart">Dart</button>
+        <button type="button" class="stealth-btn" data-puppet-act="hide">Hide</button>
+        <button type="button" class="stealth-btn" data-puppet-act="call">Call</button>
+        <button type="button" class="stealth-btn" data-puppet-act="release">Auto</button>
+      </div>
+    </div>
+
     <!-- In-Game Human Drawer -->
     <div id="human-drawer" class="human-drawer" hidden role="dialog" aria-modal="true" aria-labelledby="drawer-title">
       <div class="drawer-panel">
         <div class="drawer-header">
           <div>
             <p class="drawer-eyebrow">Game paused · Human controls</p>
-            <h2 id="drawer-title">Mouse Scurry</h2>
+            <h2 id="drawer-title">Housefly on White</h2>
           </div>
           <div class="drawer-meta">
             <span id="drawer-shuffle-timer">Next shuffle: 2:00</span>
-            <span id="drawer-session-timer">Cooldown in: 10:00</span>
+            <span id="drawer-session-timer">Stops in: 10:00</span>
             <span id="drawer-session-catches">0 catches</span>
           </div>
         </div>
@@ -257,6 +475,7 @@
           <button type="button" id="drawer-resume" class="btn btn-primary">Resume Fullscreen</button>
           <button type="button" id="drawer-next-game" class="btn btn-secondary">Next Game</button>
           <button type="button" id="drawer-call-cats" class="btn btn-secondary">Call Cats</button>
+          <button type="button" id="drawer-pair-remote" class="btn btn-ghost-dark">Pair Phone</button>
         </div>
 
         <div class="drawer-games-label">Switch game</div>
@@ -284,6 +503,23 @@
               <button type="button" class="seg-btn" data-value="full">Full</button>
               <button type="button" class="seg-btn" data-value="gentle">Gentle</button>
               <button type="button" class="seg-btn" data-value="off">Mute</button>
+            </div>
+          </div>
+          <div class="drawer-ctrl">
+            <span>Camera</span>
+            <div class="segmented segmented-dark" data-setting="cameraMode">
+              <button type="button" class="seg-btn" data-value="off">Off</button>
+              <button type="button" class="seg-btn" data-value="hover">Hover</button>
+              <button type="button" class="seg-btn" data-value="redlight">Red Light</button>
+              <button type="button" class="seg-btn" data-value="mirror">AR</button>
+            </div>
+          </div>
+          <div class="drawer-ctrl">
+            <span>Puppet</span>
+            <div class="segmented segmented-dark" data-setting="puppetMode">
+              <button type="button" class="seg-btn" data-value="off">Off</button>
+              <button type="button" class="seg-btn" data-value="trackpad">Pad</button>
+              <button type="button" class="seg-btn" data-value="remote">Remote</button>
             </div>
           </div>
           <div class="drawer-ctrl">
@@ -323,35 +559,166 @@
     </div>
   </div>
 
-  <!-- Science & Android Tablet Setup Guide Modal -->
-  <div id="guide-modal" class="modal-backdrop" hidden role="dialog" aria-modal="true" aria-labelledby="guide-title">
+  <!-- Phone-as-Remote Controller View (2-Device Puppet Mode) -->
+  <div id="remote-view" class="remote-view" hidden>
+    <header class="remote-header">
+      <div>
+        <p class="drawer-eyebrow">PawPlay · Phone Puppet Remote</p>
+        <h2 class="remote-title">Pilot Prey Live</h2>
+      </div>
+      <div class="remote-header-right">
+        <span id="remote-status-badge" class="pill-badge pill-badge-dark">Not connected</span>
+        <button type="button" id="btn-remote-exit" class="btn btn-ghost-dark btn-sm">Back to Setup</button>
+      </div>
+    </header>
+
+    <main class="remote-main">
+      <!-- Pairing Panel -->
+      <details id="remote-pair-box" class="remote-pair-box" open>
+        <summary>Pair with Tablet (Serverless WebRTC · No Account Needed)</summary>
+        <div class="remote-pair-body">
+          <p class="remote-help">
+            <strong>Step 1:</strong> On your tablet, tap <em>Pair Phone Remote</em> and copy its Tablet Code.<br />
+            <strong>Step 2:</strong> Paste the Tablet Code below and tap <em>Generate Phone Answer</em>.<br />
+            <strong>Step 3:</strong> Copy your Phone Answer code back into the tablet! (Testing on the same device? Just tap <em>Quick Connect Same Browser</em>.)
+          </p>
+          <div class="remote-quick-connect">
+            <button type="button" id="btn-remote-local-connect" class="btn btn-secondary btn-sm">Quick Connect Same Browser</button>
+          </div>
+          <label class="pair-field">
+            <span>Paste Tablet Code here:</span>
+            <textarea id="remote-offer-input" rows="2" placeholder="Paste Z1.... code from tablet"></textarea>
+          </label>
+          <button type="button" id="btn-remote-create-answer" class="btn btn-primary btn-sm">Generate Phone Answer Code</button>
+          <div id="remote-answer-wrap" class="pair-output-wrap" hidden>
+            <label class="pair-field">
+              <span>Copy this Phone Answer back to your tablet:</span>
+              <textarea id="remote-answer-output" rows="2" readonly></textarea>
+            </label>
+            <button type="button" id="btn-remote-copy-answer" class="btn btn-secondary btn-sm">Copy Answer Code</button>
+          </div>
+          <p id="remote-pair-error" class="status-inline status-error" hidden></p>
+        </div>
+      </details>
+
+      <!-- Live Touchpad -->
+      <div class="remote-stage-meta">
+        <span id="remote-tablet-game">Tablet game: —</span>
+        <span id="remote-tablet-catches">Catches: 0</span>
+      </div>
+      <div id="remote-touchpad" class="remote-touchpad" aria-label="Remote prey control touchpad">
+        <div class="remote-pad-hint">
+          <strong>Drag finger to move prey</strong>
+          <span>Lift finger to dead-freeze · Flick or tap Dart to bolt!</span>
+        </div>
+        <div id="remote-cursor" class="remote-cursor"></div>
+      </div>
+
+      <!-- Action Buttons -->
+      <div class="remote-actions-grid">
+        <button type="button" class="remote-act-btn" data-remote-act="freeze" id="btn-remote-freeze">Freeze</button>
+        <button type="button" class="remote-act-btn" data-remote-act="twitch">Twitch</button>
+        <button type="button" class="remote-act-btn" data-remote-act="dart">Dart!</button>
+        <button type="button" class="remote-act-btn" data-remote-act="hide" id="btn-remote-hide">Hide / Peek</button>
+        <button type="button" class="remote-act-btn" data-remote-act="call">Call Cats</button>
+        <button type="button" class="remote-act-btn" data-remote-act="customSound">My Sound</button>
+        <button type="button" class="remote-act-btn" data-remote-act="release">Auto-Pilot</button>
+      </div>
+
+      <!-- Remote Switch Tablet Game -->
+      <div class="remote-games-section">
+        <span class="drawer-games-label">Switch Tablet Game</span>
+        <div id="remote-game-list" class="drawer-game-list"></div>
+      </div>
+    </main>
+  </div>
+
+  <!-- Tablet Host Pairing Modal -->
+  <div id="pair-modal" class="modal-backdrop" hidden role="dialog" aria-modal="true" aria-labelledby="pair-modal-title">
     <div class="modal-card">
       <div class="modal-header">
         <div>
-          <p class="modal-eyebrow">Built around feline behavior</p>
-          <h2 id="guide-title">Play Science &amp; Android Tablet Guide</h2>
+          <p class="modal-eyebrow">Human Puppet Mode · Tablet Host</p>
+          <h2 id="pair-modal-title">Pair Your Phone as a Remote</h2>
+        </div>
+        <button type="button" id="btn-close-pair" class="icon-close" aria-label="Close pairing modal">&times;</button>
+      </div>
+      <div class="modal-body">
+        <ol class="guide-steps">
+          <li><strong>On your phone:</strong> Open PawPlay and tap <em>Phone Remote</em> at the top (or share this link: <button type="button" id="btn-copy-remote-url" class="btn-inline-link">Copy Remote Link</button>).</li>
+          <li><strong>Generate Tablet Code:</strong> Tap below, copy the code, and send/paste it to your phone.</li>
+          <li><strong>Paste Phone Answer:</strong> Paste the answer code from your phone below and tap <em>Connect</em>. Then start any game!</li>
+        </ol>
+
+        <div class="pair-step-box">
+          <button type="button" id="btn-host-create-offer" class="btn btn-primary btn-sm">1. Generate Tablet Pairing Code</button>
+          <div id="host-offer-wrap" class="pair-output-wrap" hidden>
+            <textarea id="host-offer-output" rows="3" readonly></textarea>
+            <button type="button" id="btn-host-copy-offer" class="btn btn-secondary btn-sm">Copy Tablet Code</button>
+          </div>
+        </div>
+
+        <div class="pair-step-box">
+          <label class="pair-field">
+            <span>2. Paste Phone Answer Code here:</span>
+            <textarea id="host-answer-input" rows="2" placeholder="Paste Z1.... answer code from phone"></textarea>
+          </label>
+          <button type="button" id="btn-host-accept-answer" class="btn btn-primary btn-sm">Connect Phone Remote</button>
+        </div>
+
+        <p id="host-pair-status" class="status-inline"></p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Science & Complete Setup Guide Modal -->
+  <div id="guide-modal" class="modal-backdrop" hidden role="dialog" aria-modal="true" aria-labelledby="guide-title">
+    <div class="modal-card modal-card-wide">
+      <div class="modal-header">
+        <div>
+          <p class="modal-eyebrow">Feline psychology &amp; step-by-step setup</p>
+          <h2 id="guide-title">Anti-Boredom Setup &amp; Play Guide</h2>
         </div>
         <button type="button" id="btn-close-guide" class="icon-close" aria-label="Close guide">&times;</button>
       </div>
 
       <div class="modal-body">
         <section class="guide-block">
-          <h3>Why cats actually lock onto PawPlay</h3>
+          <h3>Why cats get bored of screen games (and how to re-hook them)</h3>
           <ul class="guide-list">
-            <li><strong>Blue &amp; yellow cat vision:</strong> Cats see blues, cyans, and yellow-greens most vividly (red looks muted). Every prey target uses high-contrast cat-visible hues over matte dark backgrounds.</li>
-            <li><strong>Real prey pacing:</strong> Constant-speed shapes get ignored quickly. Every game alternates freezes with micro-twitches, sudden darts, edge peeks, and startled near-miss flees.</li>
-            <li><strong>Rewarding captures:</strong> Uncatchable lights can cause compulsive frustration ("Laser Pointer Syndrome"). Here, generous paw hitboxes, swipe-to-catch detection, spark bursts, and the wind-down treat reminder close the hunt loop.</li>
-            <li><strong>High-frequency prey audio:</strong> Cats hear up to 64 kHz and zero in on soft mouse squeaks, dry-leaf rustles, water plops, and crisp bird/cricket chirps.</li>
+            <li><strong>Break the "neon on black" habit:</strong> If your cats ignore glowing bugs, switch to <em>Housefly on White</em> (try the <strong>Black Dot</strong> option for the "laptop cursor effect") or <em>Escaping String</em> on Light Floor.</li>
+            <li><strong>Scarcity beats nonstop motion:</strong> Real prey freezes dead still and disappears off edges. Let the empty pauses sit for 3–5 seconds—that's when stalking instincts kick in.</li>
+            <li><strong>Rotate &amp; hide the tablet:</strong> Keep sessions short (5–10 minutes), put the tablet away between sessions so it stays novel, and always end with a real treat or kicker toy.</li>
+          </ul>
+        </section>
+
+        <section class="guide-block">
+          <h3>How to set up each new Anti-Boredom mode</h3>
+          <ol class="guide-steps">
+            <li><strong>Housefly on White:</strong> Lay the tablet flat on a non-slip mat at medium-high brightness. Try switching between <em>Housefly</em>, <em>Tiny Ant</em>, and <em>Black Dot</em> to see which silhouette your cat locks onto fastest.</li>
+            <li><strong>Escaping String:</strong> Place the tablet flat with open floor space around the edges. When the shoelace slowly pulls off the physical bezel, many cats walk around to check behind the tablet!</li>
+            <li><strong>Under Tissue Paper (Physical Hybrid):</strong> Turn screen brightness to <strong>100%</strong>, lay <strong>1 thin sheet of tissue paper, parchment paper, or a light pillowcase</strong> over the tablet, and enable <em>Mic Crinkle</em> + <em>Accelerometer Pounce</em> + <em>Haptic Buzz</em>. Now they get real crinkling sound and claw traction!</li>
+            <li><strong>Sunbeam Reflection:</strong> Dim room lights slightly so the shimmering watch-face caustic reflection pops off the screen.</li>
+            <li><strong>Window Sill (Cat TV):</strong> Prop the tablet <strong>upright</strong> against a wall, couch cushion, or tablet stand like a real window. Cats that ignore flat screens often swat eagerly at vertical perched birds &amp; squirrels.</li>
+          </ol>
+        </section>
+
+        <section class="guide-block">
+          <h3>Interactive Superpowers (work with ALL 16 games)</h3>
+          <ul class="guide-list">
+            <li><strong>Front-Camera Hover / Red Light / AR Mirror:</strong> Enable in the Lab section and allow camera access (100% local in-browser, never uploaded). <em>Hover Flinch</em> spooks prey before the paw touches glass; <em>Red Light</em> freezes prey when your cat moves; <em>AR Mirror</em> puts bugs directly over your cat's live reflection.</li>
+            <li><strong>Human Puppet Mode:</strong> Algorithms get predictable; humans don't! Choose <em>Stealth Corner Pad</em> for instant 1-device thumb control, or <em>Phone Remote</em> to pair your phone to the floor tablet with no server/login and pilot the prey live from the couch.</li>
+            <li><strong>Custom "Kryptonite" Soundboard + Stereo Pan:</strong> Record 1–4 seconds of a real treat bag shake, kibble bowl rattle, crinkle wrapper, or your own <em>pspsps</em>. Enable <em>Left/Right Stereo Pan</em> so sounds come from the prey's exact side of the tablet.</li>
           </ul>
         </section>
 
         <section class="guide-block">
           <h3>Best setup on Android tablets &amp; phones (Chrome)</h3>
           <ol class="guide-steps">
-            <li><strong>Install as a fullscreen app:</strong> Tap <em>Install App</em> at the top (or Chrome menu ⋮ → <em>Add to Home screen</em>) so PawPlay launches with no browser bar.</li>
-            <li><strong>Boost Android touch sensitivity (for light nose &amp; paw taps):</strong> Open Android <em>Settings → Display → Touch sensitivity</em> (or <em>Screen protector mode</em>) and toggle it on—this helps capacitive glass detect light cat noses and soft paw pads.</li>
-            <li><strong>Turn on App Pinning (prevents paw exits):</strong> Open Android <em>Settings → Security &amp; privacy → More security → App pinning</em> and toggle it on. Open PawPlay, view Recents, tap PawPlay’s icon, and choose <em>Pin</em>. (Unpin by holding Back + Recents.)</li>
-            <li><strong>Protect your screen &amp; set brightness:</strong> Use a tempered glass screen protector, dim harsh ceiling reflections, and place the tablet flat on a non-slip mat or rug. Keep sessions to 5–10 minutes followed by a real treat or toy.</li>
+            <li><strong>Install fullscreen:</strong> Tap <em>Install App</em> (or Chrome menu ⋮ → <em>Add to Home screen</em>) so PawPlay launches with no browser bar.</li>
+            <li><strong>Boost touch sensitivity:</strong> Android <em>Settings → Display → Touch sensitivity</em> (or <em>Screen protector mode</em>) helps glass detect soft paw pads and light nose boops.</li>
+            <li><strong>Enable App Pinning:</strong> Android <em>Settings → Security &amp; privacy → More security → App pinning</em> → open Recents → tap PawPlay's icon → <em>Pin</em> so paws can't swipe out.</li>
+            <li><strong>Protect your screen:</strong> Use a tempered glass screen protector, dim ceiling glare, and place the tablet on a non-slip mat.</li>
           </ol>
         </section>
       </div>

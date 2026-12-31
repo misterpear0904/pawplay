@@ -14,6 +14,10 @@ function todayStamp() {
   return `${y}-${m}-${d}`;
 }
 
+function pickOne(val, allowed, fallback) {
+  return allowed.includes(val) ? val : fallback;
+}
+
 export function loadSettings() {
   try {
     const raw = localStorage.getItem(SETTINGS_KEY);
@@ -40,14 +44,28 @@ export function loadSettings() {
     const windDownMinutes = Number.isFinite(rawMinutes) && rawMinutes >= 1
       ? Math.min(180, Math.round(rawMinutes))
       : DEFAULT_SETTINGS.windDownMinutes;
-    const sensitivity = parsed.sensitivity === 'standard' ? 'standard' : 'forgiving';
 
     return {
       ...DEFAULT_SETTINGS,
       ...parsed,
       sessionMode,
       windDownMinutes,
-      sensitivity,
+      sensitivity: pickOne(parsed.sensitivity, ['forgiving', 'standard'], DEFAULT_SETTINGS.sensitivity),
+      soundMode: pickOne(parsed.soundMode, ['full', 'gentle', 'off'], DEFAULT_SETTINGS.soundMode),
+      soundSource: pickOne(parsed.soundSource, ['synth', 'mix', 'custom'], DEFAULT_SETTINGS.soundSource),
+      stereoPanning: typeof parsed.stereoPanning === 'boolean' ? parsed.stereoPanning : DEFAULT_SETTINGS.stereoPanning,
+      flySurface: pickOne(parsed.flySurface, ['white', 'parchment', 'slate'], DEFAULT_SETTINGS.flySurface),
+      flyPrey: pickOne(parsed.flyPrey, ['housefly', 'ant', 'dot'], DEFAULT_SETTINGS.flyPrey),
+      stringSurface: pickOne(parsed.stringSurface, ['light', 'dark'], DEFAULT_SETTINGS.stringSurface),
+      stringStyle: pickOne(parsed.stringStyle, ['shoelace', 'yarn'], DEFAULT_SETTINGS.stringStyle),
+      windowTime: pickOne(parsed.windowTime, ['day', 'dusk'], DEFAULT_SETTINGS.windowTime),
+      tissueMic: typeof parsed.tissueMic === 'boolean' ? parsed.tissueMic : DEFAULT_SETTINGS.tissueMic,
+      tissueAccel: typeof parsed.tissueAccel === 'boolean' ? parsed.tissueAccel : DEFAULT_SETTINGS.tissueAccel,
+      tissueBuzz: typeof parsed.tissueBuzz === 'boolean' ? parsed.tissueBuzz : DEFAULT_SETTINGS.tissueBuzz,
+      tissueSensitivity: pickOne(parsed.tissueSensitivity, ['low', 'medium', 'high'], DEFAULT_SETTINGS.tissueSensitivity),
+      cameraMode: pickOne(parsed.cameraMode, ['off', 'hover', 'redlight', 'mirror'], DEFAULT_SETTINGS.cameraMode),
+      cameraSensitivity: pickOne(parsed.cameraSensitivity, ['low', 'medium', 'high'], DEFAULT_SETTINGS.cameraSensitivity),
+      puppetMode: pickOne(parsed.puppetMode, ['off', 'trackpad', 'remote'], DEFAULT_SETTINGS.puppetMode),
       knownGames: allIds,
       enabledGames: enabled.length > 0 ? enabled : [...allIds],
       players: parsed.players === 1 ? 1 : 2,

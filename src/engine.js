@@ -1,8 +1,14 @@
 /**
  * PawPlay — Core Canvas Engine, Ultra-Sensitive Multi-Touch Input,
- * Miss-to-Engage Feedback, Shuffle Scheduler & Session Cooldown Timer.
+ * Stereo Audio Panning, Front-Camera Hover/Red-Light/AR Mirror,
+ * Tissue Paper Hybrid Sensors, Human Puppet Lure, Shuffle & Cooldown Timer.
  */
 import { SPEED_MULTIPLIERS, GAME_MAP } from './config.js';
+import { createFlyGame } from './games/fly.js';
+import { createStringGame } from './games/string.js';
+import { createTissueGame } from './games/tissue.js';
+import { createSunbeamGame } from './games/sunbeam.js';
+import { createWindowGame } from './games/window.js';
 import { createWormsGame } from './games/worms.js';
 import { createRugGame } from './games/rug.js';
 import { createSpiderGame } from './games/spider.js';
@@ -14,6 +20,11 @@ import { createBugsGame } from './games/bugs.js';
 import { createRibbonGame } from './games/ribbon.js';
 import { createButterflyGame } from './games/butterfly.js';
 import { createPeekabooGame } from './games/peekaboo.js';
+import { CameraMotionSensor } from './camera.js';
+import { HybridTissueSensors } from './sensors.js';
+
+const DIRECT_PUPPET_GAMES = new Set(['fly', 'string', 'tissue', 'sunbeam', 'window']);
+const NATIVE_MIRROR_GAMES = new Set(['fly', 'string', 'sunbeam', 'window']);
 
 function distToSegment(px, py, x1, y1, x2, y2) {
   const dx = x2 - x1;
@@ -25,6 +36,11 @@ function distToSegment(px, py, x1, y1, x2, y2) {
 
 function createGameRegistry() {
   return {
+    fly: createFlyGame(),
+    string: createStringGame(),
+    tissue: createTissueGame(),
+    sunbeam: createSunbeamGame(),
+    window: createWindowGame(),
     worms: createWormsGame(),
     rug: createRugGame(),
     spider: createSpiderGame(),
@@ -48,8 +64,11 @@ export class GameEngine {
     this.callbacks = callbacks || {};
 
     this.games = createGameRegistry();
-    this.currentGameId = settings.enabledGames[0] || 'worms';
+    this.currentGameId = settings.enabledGames[0] || 'fly';
     this.currentGame = this.games[this.currentGameId];
+
+    this.camera = new CameraMotionSensor();
+    this.tissueSensors = new HybridTissueSensors();
 
     this.running = false;
     this.paused = false;
@@ -75,6 +94,26 @@ export class GameEngine {
     this.lastIdleChirpAt = 0;
     this.lastMissSwipeAt = 0;
 
+    // Human Puppet state (driven by Stealth Corner Trackpad OR Phone Remote)
+    this.puppet = {
+      active: false,
+      controlling: false,
+      x: 400,
+      y: 300,
+      drawX: 400,
+      drawY: 300,
+      frozen: false,
+      hidden: false,
+      dartPulse: 0,
+      twitchPulse: 0,
+      trail: [],
+      caughtCooldown: 0,
+    };
+
+    this.sensorBridge = {
+      pendingImpulse: null,
+    };
+
     this._onPointerDown = this._onPointerDown.bind(this);
     this._onPointerMove = this._onPointerMove.bind(this);
     this._onPointerUp = this._onPointerUp.bind(this);
@@ -88,10 +127,29 @@ export class GameEngine {
       speedFactor: 1,
       hitScale: settings.sensitivity === 'standard' ? 1.0 : 1.55,
       idleBoost: 0,
+      settings: this.settings,
       audio: this.audio,
+      camera: {
+        active: false,
+        mode: 'off',
+        motionLevel: 0,
+        isHovering: false,
+        isStalking: false,
+        hoverEvent: null,
+        drawMirrorBackdrop: (ctx, w, h, dim) => this.camera.drawMirrorBackdrop(ctx, w, h, dim),
+      },
+      puppet: this.puppet,
+      sensors: this.sensorBridge,
+      stereoPan: (x) => this._stereoPanForX(x),
       distToSegment,
       registerCatch: (x, y, colorA, colorB) => this._registerCatch(x, y, colorA, colorB),
     };
+  }
+
+  _stereoPanForX(x) {
+    if (!this.settings.stereoPanning || !this.width) return 0;
+    const norm = Math.max(0, Math.min(1, x / this.width));
+    return (norm * 2 - 1) * 0.85;
   }
 
   attach() {
@@ -99,7 +157,6 @@ export class GameEngine {
     this.canvas.addEventListener('pointermove', this._onPointerMove, { passive: false });
     this.canvas.addEventListener('pointerup', this._onPointerUp);
     this.canvas.addEventListener('pointercancel', this._onPointerUp);
-    // Prevent Android Chrome gesture/scroll/zoom swallowing light nose or multi-paw touches
     this.canvas.addEventListener('touchstart', this._onTouchPrevent, { passive: false });
     this.canvas.addEventListener('touchmove', this._onTouchPrevent, { passive: false });
     this.canvas.addEventListener('contextmenu', this._onTouchPrevent);
@@ -136,10 +193,105 @@ export class GameEngine {
 
   updateSettings(settings) {
     this.settings = settings;
+    this.sharedState.settings = settings;
     this.sharedState.players = settings.players;
     this.sharedState.hitScale = settings.sensitivity === 'standard' ? 1.0 : 1.55;
     this.audio.setMode(settings.soundMode);
+    this.audio.setSoundSource(settings.soundSource);
+    this.audio.setStereoEnabled(settings.stereoPanning);
     this.audio.setVolume(settings.volume);
+
+    this.puppet.active = settings.puppetMode !== 'off';
+    if (!this.puppet.active) {
+      this.puppet.controlling = false;
+      this.puppet.hidden = false;
+      this.puppet.frozen = false;
+    }
+
+    if (this.running) {
+      this._syncHardwareSensors();
+    }
+  }
+
+  async _syncHardwareSensors() {
+    // 1. Camera Hover / Red Light / AR Mirror
+    const camMode = this.settings.cameraMode || 'off';
+    if (camMode !== 'off') {
+      const res = await this.camera.start(camMode, this.settings.cameraSensitivity || 'medium');
+      if (this.callbacks.onHardwareStatus) {
+        this.callbacks.onHardwareStatus('camera', res.ok ? `Camera ${camMode} active` : res.error, res.ok);
+      }
+    } else {
+      this.camera.stop();
+    }
+
+    // 2. Hybrid Tissue Paper Mic / Accelerometer sensors (active on Tissue game)
+    if (this.currentGameId === 'tissue' && (this.settings.tissueMic || this.settings.tissueAccel)) {
+      const res = await this.tissueSensors.start({
+        mic: Boolean(this.settings.tissueMic),
+        accel: Boolean(this.settings.tissueAccel),
+        sensitivity: this.settings.tissueSensitivity || 'medium',
+        onImpulse: (imp) => {
+          this.sensorBridge.pendingImpulse = imp;
+        },
+      });
+      if (this.callbacks.onHardwareStatus && res.error) {
+        this.callbacks.onHardwareStatus('tissue', res.error, false);
+      }
+    } else {
+      this.tissueSensors.stop();
+    }
+  }
+
+  // Receive commands from Stealth Trackpad or Phone Remote
+  applyPuppetCommand(cmd) {
+    if (!cmd) return;
+    if (cmd.type === 'move') {
+      this.puppet.active = true;
+      this.puppet.controlling = true;
+      this.puppet.hidden = false;
+      this.puppet.frozen = false;
+      this.puppet.x = Math.max(16, Math.min(this.width - 16, cmd.nx * this.width));
+      this.puppet.y = Math.max(16, Math.min(this.height - 16, cmd.ny * this.height));
+      this.lastInteractionAt = this.time;
+    } else if (cmd.type === 'freeze') {
+      this.puppet.active = true;
+      this.puppet.controlling = true;
+      this.puppet.frozen = Boolean(cmd.value);
+    } else if (cmd.type === 'hide') {
+      this.puppet.active = true;
+      this.puppet.controlling = true;
+      this.puppet.hidden = typeof cmd.value === 'boolean' ? cmd.value : !this.puppet.hidden;
+    } else if (cmd.type === 'dart') {
+      this.puppet.active = true;
+      this.puppet.controlling = true;
+      this.puppet.hidden = false;
+      this.puppet.frozen = false;
+      this.puppet.dartPulse = 0.55;
+      if (typeof cmd.nx === 'number' && typeof cmd.ny === 'number') {
+        this.puppet.x = Math.max(24, Math.min(this.width - 24, cmd.nx * this.width));
+        this.puppet.y = Math.max(24, Math.min(this.height - 24, cmd.ny * this.height));
+      } else {
+        this.puppet.x = 60 + Math.random() * Math.max(60, this.width - 120);
+        this.puppet.y = 60 + Math.random() * Math.max(60, this.height - 120);
+      }
+      this.audio.playRustle(false, this._stereoPanForX(this.puppet.x));
+    } else if (cmd.type === 'twitch') {
+      this.puppet.active = true;
+      this.puppet.controlling = true;
+      this.puppet.twitchPulse = 0.45;
+      this.audio.playSqueak(true, this._stereoPanForX(this.puppet.x));
+    } else if (cmd.type === 'release') {
+      this.puppet.controlling = false;
+      this.puppet.frozen = false;
+      this.puppet.hidden = false;
+    } else if (cmd.type === 'call') {
+      this.audio.playCallCats(this._stereoPanForX(this.puppet.x));
+    } else if (cmd.type === 'customSound') {
+      this.audio.playCustomClip(cmd.slotId || null, this._stereoPanForX(this.puppet.x), true, 1.05);
+    } else if (cmd.type === 'switchGame' && cmd.gameId && this.games[cmd.gameId]) {
+      this.switchGame(cmd.gameId, true);
+    }
   }
 
   start(gameId) {
@@ -155,6 +307,11 @@ export class GameEngine {
     this.fadeAlpha = 0;
     this.fadePhase = null;
     this.paused = false;
+    this.puppet.x = this.width * 0.5;
+    this.puppet.y = this.height * 0.5;
+    this.puppet.drawX = this.puppet.x;
+    this.puppet.drawY = this.puppet.y;
+    this.puppet.trail = [];
 
     const chosen = gameId && this.games[gameId] ? gameId : this._pickNextGame(true);
     this._activateGame(chosen);
@@ -164,6 +321,7 @@ export class GameEngine {
       this.lastFrame = performance.now();
       this.rafId = requestAnimationFrame(this._tick);
     }
+    this._syncHardwareSensors();
   }
 
   stop() {
@@ -174,6 +332,8 @@ export class GameEngine {
       this.rafId = null;
     }
     this.pointers.clear();
+    this.camera.stop();
+    this.tissueSensors.stop();
   }
 
   setPaused(paused) {
@@ -188,7 +348,11 @@ export class GameEngine {
     this.currentGame = this.games[gameId];
     this.shuffleElapsed = 0;
     this.particles = [];
+    this.sensorBridge.pendingImpulse = null;
     this.currentGame.init({ width: this.width, height: this.height }, this.sharedState);
+    if (this.running) {
+      this._syncHardwareSensors();
+    }
     if (this.callbacks.onGameChange) {
       this.callbacks.onGameChange(gameId, GAME_MAP[gameId]);
     }
@@ -196,7 +360,7 @@ export class GameEngine {
 
   _pickNextGame(allowCurrent = false) {
     const pool = this.settings.enabledGames.filter((id) => this.games[id]);
-    if (pool.length === 0) return 'worms';
+    if (pool.length === 0) return 'fly';
     if (pool.length === 1) return pool[0];
     const choices = allowCurrent ? pool : pool.filter((id) => id !== this.currentGameId);
     const list = choices.length > 0 ? choices : pool;
@@ -211,7 +375,7 @@ export class GameEngine {
     }
     this.pendingGameId = target;
     this.fadePhase = 'out';
-    this.audio.playRustle(true);
+    this.audio.playRustle(true, 0);
   }
 
   nextRandomGame(immediate = false) {
@@ -245,8 +409,8 @@ export class GameEngine {
   }
 
   _triggerMissFeedback(x, y) {
-    // Bright cat-visible cyan/yellow ripple + micro-sparks so even a missed paw/nose tap feels alive!
     this._addPawRipple(x, y, true);
+    const isBright = Boolean(this.currentGame && this.currentGame.isBrightSurface);
     for (let i = 0; i < 6; i += 1) {
       const a = (Math.PI * 2 * i) / 6 + Math.random() * 0.4;
       const spd = 55 + Math.random() * 80;
@@ -256,7 +420,7 @@ export class GameEngine {
         vx: Math.cos(a) * spd,
         vy: Math.sin(a) * spd,
         r: 3 + Math.random() * 3,
-        color: i % 2 === 0 ? '#5CE1FF' : '#FFE44D',
+        color: isBright ? (i % 2 === 0 ? '#1B76D1' : '#1C2026') : (i % 2 === 0 ? '#5CE1FF' : '#FFE44D'),
         life: 0.36,
         maxLife: 0.36,
         shape: 'dot',
@@ -276,8 +440,22 @@ export class GameEngine {
       handledSound = Boolean(this.currentGame.onMissTap(x, y, this.sharedState));
     }
     if (!handledSound) {
-      this.audio.playBoop();
+      this.audio.playBoop(this._stereoPanForX(x));
     }
+  }
+
+  _tryCatchPuppetLure(x, y) {
+    if (!this.puppet.active || !this.puppet.controlling || this.puppet.hidden) return false;
+    if (DIRECT_PUPPET_GAMES.has(this.currentGameId)) return false;
+    if (this.puppet.caughtCooldown > 0) return false;
+    const d = Math.hypot(this.puppet.drawX - x, this.puppet.drawY - y);
+    if (d <= 54 * this.sharedState.hitScale) {
+      this.puppet.caughtCooldown = 0.65;
+      this.audio.playLaserChime(this._stereoPanForX(this.puppet.drawX));
+      this._registerCatch(this.puppet.drawX, this.puppet.drawY, '#FFE44D', '#5CE1FF');
+      return true;
+    }
+    return false;
   }
 
   _onPointerDown(ev) {
@@ -289,8 +467,8 @@ export class GameEngine {
     this.lastInteractionAt = this.time;
 
     const catchesBefore = this.sessionCatches;
-    let hit = false;
-    if (this.currentGame) {
+    let hit = this._tryCatchPuppetLure(x, y);
+    if (!hit && this.currentGame) {
       hit = Boolean(this.currentGame.onPointerDown(x, y, this.sharedState));
     }
     if (!hit && this.sessionCatches === catchesBefore) {
@@ -303,7 +481,6 @@ export class GameEngine {
   _onPointerMove(ev) {
     if (!this.running || this.paused) return;
     let prev = this.pointers.get(ev.pointerId);
-    // Catch ultra-light grazing touches or paws sliding in from the tablet bezel!
     if (!prev) {
       if (ev.pointerType !== 'touch' && ev.buttons === 0) return;
       if (ev.cancelable) ev.preventDefault();
@@ -312,8 +489,8 @@ export class GameEngine {
       this.pointers.set(ev.pointerId, { x, y });
       this.lastInteractionAt = this.time;
       const before = this.sessionCatches;
-      let hit = false;
-      if (this.currentGame) {
+      let hit = this._tryCatchPuppetLure(x, y);
+      if (!hit && this.currentGame) {
         hit = Boolean(this.currentGame.onPointerDown(x, y, this.sharedState));
       }
       if (!hit && this.sessionCatches === before) {
@@ -328,12 +505,11 @@ export class GameEngine {
     this.lastInteractionAt = this.time;
 
     const before = this.sessionCatches;
-    let hit = false;
-    if (this.currentGame) {
+    let hit = this._tryCatchPuppetLure(x, y);
+    if (!hit && this.currentGame) {
       hit = Boolean(this.currentGame.onPointerMove(x, y, prev.x, prev.y, this.sharedState));
     }
 
-    // Leave gentle trailing sparkle ripples when paws swipe across the screen
     if (!hit && this.sessionCatches === before && this.time - this.lastMissSwipeAt > 0.11) {
       const moved = Math.hypot(x - prev.x, y - prev.y);
       if (moved > 10) {
@@ -348,6 +524,7 @@ export class GameEngine {
   }
 
   _addPawRipple(x, y, bright = false) {
+    const isBrightBg = Boolean(this.currentGame && this.currentGame.isBrightSurface);
     this.pawRipples.push({
       x,
       y,
@@ -355,7 +532,7 @@ export class GameEngine {
       maxR: bright ? 68 : 54,
       life: bright ? 0.48 : 0.4,
       maxLife: bright ? 0.48 : 0.4,
-      color: bright ? '#5CE1FF' : '#FFFFFF',
+      color: isBrightBg ? '#1B76D1' : (bright ? '#5CE1FF' : '#FFFFFF'),
     });
     if (this.pawRipples.length > 18) this.pawRipples.shift();
   }
@@ -364,7 +541,6 @@ export class GameEngine {
     this.sessionCatches += 1;
     this.lastInteractionAt = this.time;
 
-    // Celebratory star/spark burst + floating paw print ring
     for (let i = 0; i < 16; i += 1) {
       const a = (Math.PI * 2 * i) / 16 + (Math.random() - 0.5) * 0.3;
       const spd = 95 + Math.random() * 210;
@@ -396,13 +572,54 @@ export class GameEngine {
       try {
         navigator.vibrate([18, 22, 12]);
       } catch {
-        // Ignore unsupported haptics errors
+        // Ignore
       }
     }
 
     if (this.callbacks.onCatch) {
       this.callbacks.onCatch(this.currentGameId, this.sessionCatches);
     }
+  }
+
+  _drawPuppetOverlayLure(ctx) {
+    if (!this.puppet.active || !this.puppet.controlling || this.puppet.hidden) return;
+    if (DIRECT_PUPPET_GAMES.has(this.currentGameId)) return;
+
+    const px = this.puppet.drawX;
+    const py = this.puppet.drawY;
+    const twitch = this.puppet.twitchPulse > 0 ? Math.sin(this.time * 48) * 5 : 0;
+
+    ctx.save();
+    // Ribbon trail behind the human-piloted lure
+    if (this.puppet.trail.length > 2) {
+      ctx.beginPath();
+      ctx.moveTo(this.puppet.trail[0].x, this.puppet.trail[0].y);
+      for (let i = 1; i < this.puppet.trail.length; i += 1) {
+        ctx.lineTo(this.puppet.trail[i].x, this.puppet.trail[i].y);
+      }
+      ctx.strokeStyle = 'rgba(255, 228, 77, 0.55)';
+      ctx.lineWidth = 6;
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+      ctx.stroke();
+    }
+
+    // Bright wand-tip feather/orb lure
+    ctx.translate(px + twitch, py);
+    const glow = ctx.createRadialGradient(0, 0, 3, 0, 0, 36);
+    glow.addColorStop(0, 'rgba(255, 255, 255, 0.98)');
+    glow.addColorStop(0.45, 'rgba(255, 228, 77, 0.85)');
+    glow.addColorStop(1, 'rgba(92, 225, 255, 0)');
+    ctx.fillStyle = glow;
+    ctx.beginPath();
+    ctx.arc(0, 0, 36, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.fillStyle = '#FFFFFF';
+    ctx.beginPath();
+    ctx.arc(0, 0, 12, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
   }
 
   _drawParticles(ctx) {
@@ -460,8 +677,45 @@ export class GameEngine {
       this.sessionElapsed += dt;
       this.shuffleElapsed += dt;
 
-      // Speed factor including gentle final-minute cooldown taper before stopping
+      // Update microphone crinkle detector if active
+      this.tissueSensors.update();
+
+      // Update front-camera motion sensor if active
+      const hoverEvent = this.camera.update(now);
+      this.sharedState.camera.active = this.camera.active;
+      this.sharedState.camera.mode = this.camera.mode;
+      this.sharedState.camera.motionLevel = this.camera.motionLevel;
+      this.sharedState.camera.isHovering = this.camera.isHovering;
+      this.sharedState.camera.isStalking = this.camera.isStalking;
+      this.sharedState.camera.hoverEvent = hoverEvent;
+
+      // Hover Flinch reaction for classic games (so ALL 16 games benefit!)
+      if (hoverEvent && this.camera.active && (this.camera.mode === 'hover' || this.camera.mode === 'mirror')) {
+        const hx = hoverEvent.normX * this.width;
+        const hy = hoverEvent.normY * this.height;
+        if (!DIRECT_PUPPET_GAMES.has(this.currentGameId) && this.currentGame && typeof this.currentGame.onMissTap === 'function') {
+          this.currentGame.onMissTap(hx, hy, this.sharedState);
+        }
+      }
+
+      // Update puppet pulses & smoothing
+      if (this.puppet.dartPulse > 0) this.puppet.dartPulse = Math.max(0, this.puppet.dartPulse - dt);
+      if (this.puppet.twitchPulse > 0) this.puppet.twitchPulse = Math.max(0, this.puppet.twitchPulse - dt);
+      if (this.puppet.caughtCooldown > 0) this.puppet.caughtCooldown = Math.max(0, this.puppet.caughtCooldown - dt);
+      if (this.puppet.active && this.puppet.controlling && !this.puppet.frozen) {
+        const rate = this.puppet.dartPulse > 0 ? 18 : 11;
+        this.puppet.drawX += (this.puppet.x - this.puppet.drawX) * Math.min(1, dt * rate);
+        this.puppet.drawY += (this.puppet.y - this.puppet.drawY) * Math.min(1, dt * rate);
+        this.puppet.trail.push({ x: this.puppet.drawX, y: this.puppet.drawY });
+        if (this.puppet.trail.length > 14) this.puppet.trail.shift();
+      }
+
+      // Speed factor including cooldown taper + Camera Red-Light Freeze on classic games
       let speedFactor = SPEED_MULTIPLIERS[this.settings.speed] || 1.0;
+      if (this.camera.active && this.camera.mode === 'redlight' && this.camera.isStalking && !DIRECT_PUPPET_GAMES.has(this.currentGameId)) {
+        speedFactor *= 0.05;
+      }
+
       if (this.settings.sessionMode === 'timed' && this.settings.windDownMinutes > 0) {
         const windDownSec = this.settings.windDownMinutes * 60;
         const remaining = windDownSec - this.sessionElapsed;
@@ -476,17 +730,18 @@ export class GameEngine {
         }
         const cooldownWindow = Math.min(60, windDownSec);
         if (remaining < cooldownWindow) {
-          const t = remaining / cooldownWindow; // 1 -> 0
+          const t = remaining / cooldownWindow;
           speedFactor *= 0.35 + 0.65 * t;
         }
       }
 
-      // Faster idle attention nudge (8 seconds) to pull distracted cats back in
+      // Idle attention nudge (with alternating left/right stereo pan to make cats turn their head!)
       const idleSec = this.time - this.lastInteractionAt;
       const idleBoost = idleSec > 8 ? 1 : 0;
       if (idleBoost > 0 && this.time - this.lastIdleChirpAt > 5.0) {
         this.lastIdleChirpAt = this.time;
-        this.audio.playChirp(true);
+        const pan = Math.random() < 0.5 ? -0.75 : 0.75;
+        this.audio.playChirp(true, pan);
       }
 
       // Auto-shuffle between enabled games
@@ -520,7 +775,6 @@ export class GameEngine {
         this.currentGame.update(dt, this.sharedState);
       }
 
-      // Update particles
       for (let i = this.particles.length - 1; i >= 0; i -= 1) {
         const p = this.particles[i];
         p.life -= dt;
@@ -542,6 +796,16 @@ export class GameEngine {
     if (this.currentGame) {
       this.currentGame.draw(this.ctx, this.width, this.height, this.sharedState);
     }
+
+    // For classic opaque-bg games, blend a subtle live reflection when AR Mirror is selected
+    if (this.camera.active && this.camera.mode === 'mirror' && !NATIVE_MIRROR_GAMES.has(this.currentGameId) && this.currentGameId !== 'tissue') {
+      this.ctx.save();
+      this.ctx.globalAlpha = 0.24;
+      this.camera.drawMirrorBackdrop(this.ctx, this.width, this.height, 0);
+      this.ctx.restore();
+    }
+
+    this._drawPuppetOverlayLure(this.ctx);
     this._drawParticles(this.ctx);
 
     if (this.fadeAlpha > 0) {
